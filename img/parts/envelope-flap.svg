@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 240" fill="none">
+  <defs>
+    <linearGradient id="flapGrad" x1="300" y1="0" x2="300" y2="236" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fdf9f1"/>
+      <stop offset="70%" stop-color="#f2e6d3"/>
+      <stop offset="100%" stop-color="#e5d3b6"/>
+    </linearGradient>
+    <filter id="flapShadow" x="-5%" y="-5%" width="110%" height="120%">
+      <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#1a1208" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <path d="M8 6 C12 4 17 4 22 4 L578 4 C583 4 588 4 592 6 L326 214 C310 226 290 226 274 214 Z" fill="url(#flapGrad)" stroke="#d2bc95" stroke-width="1.5" filter="url(#flapShadow)"/>
+  <path d="M36 14 L280 200 C292 209 308 209 320 200 L564 14" stroke="#c89f52" stroke-opacity="0.4" stroke-width="1.2"/>
+</svg>

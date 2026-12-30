@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none">
+  <defs>
+    <linearGradient id="envBackPaper" x1="0" y1="0" x2="600" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f7efe2"/>
+      <stop offset="50%" stop-color="#efe3cf"/>
+      <stop offset="100%" stop-color="#e3d2b8"/>
+    </linearGradient>
+    <linearGradient id="goldLiner" x1="0" y1="0" x2="600" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#d8b46a" stop-opacity="0.35"/>
+      <stop offset="50%" stop-color="#f3dfab" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#b99043" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="592" height="392" rx="18" fill="url(#envBackPaper)" stroke="#cbb48c" stroke-width="2"/>
+  <rect x="18" y="18" width="564" height="364" rx="10" fill="url(#goldLiner)" stroke="#cfa85e" stroke-opacity="0.45" stroke-width="1.2"/>
+</svg>

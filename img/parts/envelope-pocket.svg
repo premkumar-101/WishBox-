@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none">
+  <defs>
+    <linearGradient id="pocketLeft" x1="0" y1="0" x2="300" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f8f1e5"/>
+      <stop offset="100%" stop-color="#e9dbc4"/>
+    </linearGradient>
+    <linearGradient id="pocketRight" x1="600" y1="0" x2="300" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f5ecd9"/>
+      <stop offset="100%" stop-color="#e5d5bc"/>
+    </linearGradient>
+    <linearGradient id="pocketBottom" x1="300" y1="180" x2="300" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fbf6ec"/>
+      <stop offset="100%" stop-color="#e8d8be"/>
+    </linearGradient>
+  </defs>
+  <path d="M4 22 C4 12 12 4 22 4 L300 220 L22 396 C12 396 4 388 4 378 Z" fill="url(#pocketLeft)"/>
+  <path d="M596 22 C596 12 588 4 578 4 L300 220 L578 396 C588 396 596 388 596 378 Z" fill="url(#pocketRight)"/>
+  <path d="M12 394 L274 202 C290 190 310 190 326 202 L588 394 C584 396 580 396 576 396 L24 396 C20 396 16 396 12 394 Z" fill="url(#pocketBottom)" stroke="#d2bc95" stroke-width="1.5"/>
+  <path d="M24 396 L276 212 C290 202 310 202 324 212 L576 396" stroke="#c89f52" stroke-opacity="0.35" stroke-width="1.2"/>
+</svg>
