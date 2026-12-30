@@ -95,6 +95,7 @@
     if (customTitle && customTitle !== defaultTitle) payload.ti = customTitle;
     if (customMessage && customMessage !== defaultMessage) payload.ms = customMessage;
     if (customEnding && customEnding !== defaultEnding) payload.en = customEnding;
+    if (input.style === 'giftbox') payload.st = 'g';
 
     return payload;
   }
@@ -194,7 +195,8 @@
           from: from,
           title: title,
           message: message,
-          ending: ending
+          ending: ending,
+          style: parsed.st === 'g' ? 'giftbox' : 'envelope'
         }
       };
     } catch (err) {

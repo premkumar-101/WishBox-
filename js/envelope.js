@@ -1,6 +1,6 @@
-/* WishBox — 3D Luxury Envelope Opening Controller (Step 4)
- * Coordinates 4-beat wax-seal break -> 3D flap rotate -> card rise -> full reveal.
- * Respects prefers-reduced-motion and cleans up timers cleanly on Replay.
+/* WishBox — 3D Luxury Envelope & Royal Gift Box Controller (v5)
+ * Coordinates 4-beat opening sequence -> haptic pulse -> chime -> card rise -> full reveal.
+ * Hides the tap CTA immediately on click and cleans up cleanly on Replay.
  */
 (function (global) {
   'use strict';
@@ -20,18 +20,28 @@
     running = false;
   }
 
-  function reset(stageEl) {
+  function reset(stageEl, btnEl) {
     clearTimers();
+    if (btnEl) {
+      btnEl.classList.remove('is-opening');
+      btnEl.disabled = false;
+    }
     if (!stageEl) return;
     stageEl.classList.remove('step-seal', 'step-flap', 'step-rise', 'step-done');
   }
 
-  function open(stageEl, onComplete) {
+  function open(stageEl, onComplete, btnEl) {
     if (running) return;
     running = true;
 
-    if (global.WishBoxEffects && global.WishBoxEffects.playChime) {
-      global.WishBoxEffects.playChime();
+    if (btnEl) {
+      btnEl.classList.add('is-opening');
+      btnEl.disabled = true;
+    }
+
+    if (global.WishBoxEffects) {
+      if (global.WishBoxEffects.haptic) global.WishBoxEffects.haptic([28, 36, 22]);
+      if (global.WishBoxEffects.playChime) global.WishBoxEffects.playChime();
     }
 
     if (!stageEl || prefersReducedMotion()) {
@@ -43,20 +53,20 @@
       return;
     }
 
-    // Beat 1: Break wax seal + golden burst
+    // Beat 1: Break wax seal / Lift gift box bow & glow
     stageEl.classList.add('step-seal');
 
-    // Beat 2: Unfold 3D top flap
+    // Beat 2: Unfold 3D top flap / Lift gift box lid upward
     timers.push(setTimeout(() => {
       stageEl.classList.add('step-flap');
     }, 220));
 
-    // Beat 3: Card rises gracefully out of pocket with warm inner glow
+    // Beat 3: Card rises gracefully from behind pocket / inside gift box
     timers.push(setTimeout(() => {
       stageEl.classList.add('step-rise');
     }, 520));
 
-    // Beat 4: Fade envelope stage and reveal full wish card + confetti/fireworks
+    // Beat 4: Fade stage and reveal full wish card + confetti/fireworks
     timers.push(setTimeout(() => {
       stageEl.classList.add('step-done');
     }, 980));

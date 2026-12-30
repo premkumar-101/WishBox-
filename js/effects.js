@@ -327,7 +327,17 @@
     return isMuted;
   }
 
+  function haptic(pattern) {
+    if (prefersReducedMotion()) return;
+    try {
+      if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+        navigator.vibrate(pattern || [25, 35, 20]);
+      }
+    } catch (_) {}
+  }
+
   global.WishBoxEffects = Object.freeze({
+    haptic,
     ready: true,
     celebrate,
     stop,

@@ -1,6 +1,7 @@
-/* WishBox — Receiver View Controller (Step 4 Complete)
- * Decodes #d=... client-side, drives 3D wax-seal envelope opening,
- * triggers confetti/fireworks/chime, and renders text strictly via textContent.
+/* WishBox — Receiver View Controller (v5)
+ * Decodes #d=... client-side, drives 3D wax-seal envelope or royal gift box opening,
+ * triggers haptic + confetti/fireworks/chime, renders text strictly via textContent,
+ * and allows 1-tap Save Card (PNG) download.
  */
 (function () {
   'use strict';
@@ -8,19 +9,30 @@
   const codec = window.WishBoxCodec;
   const envelope = window.WishBoxEnvelope;
   const effects = window.WishBoxEffects;
+  const qrCard = window.WishBoxQR;
 
   const sealedView = document.getElementById('receiver-sealed');
   const cardView = document.getElementById('receiver-card-view');
   const errorView = document.getElementById('receiver-error');
   const sealedForEl = document.getElementById('sealed-for');
+  const sealedSubEl = document.getElementById('sealed-sub');
   const envStageEl = document.getElementById('env-3d-stage');
+  const giftStageEl = document.getElementById('gift-3d-stage');
   const envPeekTitleEl = document.getElementById('env-peek-title');
+  const giftPeekTitleEl = document.getElementById('gift-peek-title');
+  const openCtaLabel = document.getElementById('open-cta-label');
   const openEnvBtn = document.getElementById('open-envelope-btn');
+  const saveCardBtn = document.getElementById('save-card-btn');
   const replayBtn = document.getElementById('replay-btn');
   const muteBtn = document.getElementById('mute-toggle-btn');
   const cardSlot = document.getElementById('receiver-card-slot');
 
   let currentWish = null;
+
+  function activeStageEl() {
+    if (currentWish && currentWish.style === 'giftbox') return giftStageEl;
+    return envStageEl;
+  }
 
   function showOnly(target) {
     [sealedView, cardView, errorView].forEach((node) => {
@@ -39,7 +51,7 @@
   function fitCardText(cardEl) {
     const inner = cardEl.querySelector('.wish-card-inner');
     if (!inner) return;
-    const scales = [1, 0.92, 0.84, 0.76, 0.68];
+    const scales = [1, 0.94, 0.88, 0.82, 0.76, 0.70, 0.64, 0.58, 0.52];
     for (let i = 0; i < scales.length; i++) {
       cardEl.style.setProperty('--card-scale', String(scales[i]));
       if (cardEl.scrollHeight <= cardEl.clientHeight + 2) break;
@@ -49,8 +61,9 @@
   function syncMuteButton() {
     if (!muteBtn || !effects) return;
     const muted = effects.getMuted();
-    muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+    muteBtn.classList.toggle('is-muted', muted);
     muteBtn.setAttribute('aria-pressed', String(muted));
+    muteBtn.setAttribute('aria-label', muted ? 'Unmute celebration sound' : 'Mute celebration sound');
   }
 
   function renderWishCard(wish) {
@@ -94,7 +107,7 @@
 
   function handleOpenEnvelope() {
     if (!currentWish) return;
-    if (openEnvBtn) openEnvBtn.disabled = true;
+    const stage = activeStageEl();
 
     const finishReveal = () => {
       renderWishCard(currentWish);
@@ -102,11 +115,14 @@
       if (effects && effects.celebrate) {
         effects.celebrate({ mode: 'full' });
       }
-      if (openEnvBtn) openEnvBtn.disabled = false;
+      if (openEnvBtn) {
+        openEnvBtn.classList.remove('is-opening');
+        openEnvBtn.disabled = false;
+      }
     };
 
     if (envelope && envelope.open) {
-      envelope.open(envStageEl, finishReveal);
+      envelope.open(stage, finishReveal, openEnvBtn);
     } else {
       finishReveal();
     }
@@ -115,14 +131,36 @@
   function handleReplay() {
     if (!currentWish) return;
     if (effects && effects.stop) effects.stop();
-    if (envelope && envelope.reset) envelope.reset(envStageEl);
-    if (openEnvBtn) openEnvBtn.disabled = false;
+    if (envelope && envelope.reset) {
+      envelope.reset(envStageEl, openEnvBtn);
+      envelope.reset(giftStageEl, openEnvBtn);
+    }
     showOnly(sealedView);
+  }
+
+  async function handleSaveCard() {
+    if (!currentWish || !qrCard || !qrCard.downloadWishCard || !saveCardBtn) return;
+    const original = saveCardBtn.textContent;
+    saveCardBtn.disabled = true;
+    saveCardBtn.textContent = 'Saving...';
+    try {
+      await qrCard.downloadWishCard(currentWish);
+      saveCardBtn.textContent = 'Saved!';
+    } catch (_) {
+      saveCardBtn.textContent = 'Try Again';
+    }
+    setTimeout(() => {
+      saveCardBtn.textContent = original;
+      saveCardBtn.disabled = false;
+    }, 1800);
   }
 
   async function initReceiver() {
     if (effects && effects.stop) effects.stop();
-    if (envelope && envelope.reset) envelope.reset(envStageEl);
+    if (envelope && envelope.reset) {
+      envelope.reset(envStageEl, openEnvBtn);
+      envelope.reset(giftStageEl, openEnvBtn);
+    }
     syncMuteButton();
 
     if (!codec || !codec.ready) {
@@ -137,17 +175,28 @@
     }
 
     currentWish = result.wish;
-    if (sealedForEl) {
-      sealedForEl.textContent = 'For ' + currentWish.to;
+    const isGift = currentWish.style === 'giftbox';
+
+    if (sealedForEl) sealedForEl.textContent = 'For ' + currentWish.to;
+    if (sealedSubEl) {
+      sealedSubEl.textContent = isGift
+        ? 'Someone wrapped a royal New Year gift for you.'
+        : 'Someone sealed a special New Year wish for you.';
     }
-    if (envPeekTitleEl) {
-      envPeekTitleEl.textContent = currentWish.title;
+    if (envPeekTitleEl) envPeekTitleEl.textContent = currentWish.title;
+    if (giftPeekTitleEl) giftPeekTitleEl.textContent = currentWish.title;
+    if (envStageEl) envStageEl.hidden = isGift;
+    if (giftStageEl) giftStageEl.hidden = !isGift;
+    if (openCtaLabel) {
+      openCtaLabel.textContent = isGift ? 'Tap to Open Gift Box' : 'Tap to Break Seal & Open';
     }
+
     showOnly(sealedView);
   }
 
   if (openEnvBtn) openEnvBtn.addEventListener('click', handleOpenEnvelope);
   if (replayBtn) replayBtn.addEventListener('click', handleReplay);
+  if (saveCardBtn) saveCardBtn.addEventListener('click', handleSaveCard);
   if (muteBtn && effects) {
     muteBtn.addEventListener('click', () => {
       effects.toggleMute();
@@ -156,9 +205,8 @@
   }
   window.addEventListener('hashchange', initReceiver);
 
-  // Register PWA Service Worker on https / localhost
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
   }
 
   initReceiver();

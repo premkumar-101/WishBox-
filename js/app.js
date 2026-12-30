@@ -20,6 +20,7 @@
       templateId: 'F1',
       to: '',
       from: '',
+      style: 'envelope',
       custom: { title: null, message: null, ending: null },
       openBlocks: { title: false, message: false, ending: false }
     },
@@ -62,6 +63,13 @@
     countTo: document.getElementById('count-to'),
     countFrom: document.getElementById('count-from'),
     btnRestoreOriginal: document.getElementById('btn-restore-original'),
+    quickRewriteRow: document.getElementById('quick-rewrite-row'),
+    cdClock: document.getElementById('countdown-clock'),
+    cdDays: document.getElementById('cd-days'),
+    cdHours: document.getElementById('cd-hours'),
+    cdMins: document.getElementById('cd-mins'),
+    cdSecs: document.getElementById('cd-secs'),
+    cdLiveMsg: document.getElementById('countdown-live-msg'),
     previewTextTitle: document.getElementById('preview-text-title'),
     previewTextMessage: document.getElementById('preview-text-message'),
     previewTextEnding: document.getElementById('preview-text-ending'),
@@ -109,7 +117,7 @@
   function fitCardText(cardEl) {
     const inner = cardEl.querySelector('.wish-card-inner');
     if (!inner) return;
-    const scales = [1, 0.92, 0.84, 0.76, 0.68];
+    const scales = [1, 0.94, 0.88, 0.82, 0.76, 0.70, 0.64, 0.58, 0.52];
     for (let i = 0; i < scales.length; i++) {
       cardEl.style.setProperty('--card-scale', String(scales[i]));
       if (cardEl.scrollHeight <= cardEl.clientHeight + 2) break;
@@ -254,6 +262,7 @@
       item.appendChild(trigger);
       item.appendChild(meta);
       els.galleryGrid.appendChild(item);
+      requestAnimationFrame(() => fitCardText(card));
     });
   }
 
@@ -317,6 +326,7 @@
         templateId: state.editor.templateId,
         to: state.editor.to,
         from: state.editor.from,
+        style: state.editor.style,
         custom: state.editor.custom
       };
       localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
@@ -331,6 +341,7 @@
       if (!saved || typeof saved !== 'object') return;
       if (typeof saved.to === 'string') state.editor.to = saved.to.slice(0, data.LIMIT.name);
       if (typeof saved.from === 'string') state.editor.from = saved.from.slice(0, data.LIMIT.name);
+      state.editor.style = saved.style === 'giftbox' ? 'giftbox' : 'envelope';
       if (saved.templateId === templateId && saved.custom) {
         state.editor.custom = {
           title: typeof saved.custom.title === 'string' ? saved.custom.title.slice(0, data.LIMIT.title) : null,
@@ -347,6 +358,7 @@
     try { localStorage.removeItem(DRAFT_KEY); } catch (_) {}
     state.editor.to = '';
     state.editor.from = '';
+    state.editor.style = 'envelope';
     state.editor.custom = { title: null, message: null, ending: null };
     state.editor.openBlocks = { title: false, message: false, ending: false };
     syncEditorUI();
@@ -422,6 +434,28 @@
       if (btn) btn.setAttribute('aria-expanded', String(isOpen));
     });
 
+    document.querySelectorAll('[data-style-choice]').forEach((btn) => {
+      const active = btn.getAttribute('data-style-choice') === state.editor.style;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    });
+
+    if (els.quickRewriteRow && data.getQuickRewrites) {
+      const presets = data.getQuickRewrites(tpl.category);
+      els.quickRewriteRow.replaceChildren();
+      presets.forEach((preset) => {
+        const chip = el('button', 'rewrite-chip', preset.label);
+        chip.type = 'button';
+        chip.classList.toggle('is-active', state.editor.custom.message === preset.text);
+        chip.addEventListener('click', () => {
+          state.editor.custom.message = preset.text.slice(0, data.LIMIT.message);
+          saveDraft();
+          syncEditorUI();
+        });
+        els.quickRewriteRow.appendChild(chip);
+      });
+    }
+
     if (els.editorError) els.editorError.textContent = '';
     renderEditorLiveCard();
   }
@@ -472,7 +506,8 @@
         from: from,
         title: state.editor.custom.title,
         message: state.editor.custom.message,
-        ending: state.editor.custom.ending
+        ending: state.editor.custom.ending,
+        style: state.editor.style
       });
 
       const shareUrl = codec.buildShareUrl(encoded.token);
@@ -586,6 +621,15 @@
     if (els.btnClearDraft) els.btnClearDraft.addEventListener('click', clearDraft);
     if (els.btnRestoreOriginal) els.btnRestoreOriginal.addEventListener('click', restoreOriginalTexts);
 
+    document.querySelectorAll('[data-style-choice]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const choice = btn.getAttribute('data-style-choice');
+        state.editor.style = choice === 'giftbox' ? 'giftbox' : 'envelope';
+        saveDraft();
+        syncEditorUI();
+      });
+    });
+
     if (els.inputTo) {
       els.inputTo.addEventListener('input', (e) => {
         state.editor.to = e.target.value.slice(0, data.LIMIT.name);
@@ -672,7 +716,40 @@
   renderGallery();
   bindEvents();
 
+  function startCountdown() {
+    if (!els.cdClock || !els.cdLiveMsg) return;
+    const targetMs = new Date(2027, 0, 1, 0, 0, 0).getTime();
+    const pad2 = (n) => String(Math.max(0, n)).padStart(2, '0');
+
+    const tick = () => {
+      const diff = targetMs - Date.now();
+      if (diff <= 0) {
+        els.cdClock.hidden = true;
+        els.cdLiveMsg.hidden = false;
+        return false;
+      }
+      const totalSec = Math.floor(diff / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const hrs = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      if (els.cdDays) els.cdDays.textContent = pad2(days);
+      if (els.cdHours) els.cdHours.textContent = pad2(hrs);
+      if (els.cdMins) els.cdMins.textContent = pad2(mins);
+      if (els.cdSecs) els.cdSecs.textContent = pad2(secs);
+      return true;
+    };
+
+    if (tick()) {
+      const timerId = setInterval(() => {
+        if (!tick()) clearInterval(timerId);
+      }, 1000);
+    }
+  }
+
+  startCountdown();
+
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
   }
 })();

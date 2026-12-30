@@ -136,8 +136,8 @@
       textColor: '#362326',
       mutedColor: 'rgba(54, 35, 38, 0.78)',
       title: 'Mere {to} ke naam',
-      message: 'Saal badal raha hai, par meri pehli wish ab bhi tum ho. 2027 ka har chhota pal tumhare saath jeena chahta dil hai.',
-      ending: '- Sirf tumhara/tumhari, {from}',
+      message: 'Saal badal raha hai, par meri pehli wish ab bhi tum ho. 2027 ka har chhota pal tumhare saath jeena hai.',
+      ending: '- Hamesha tumhara saathi, {from}',
       sample: { to: 'Ananya', from: 'Vihaan', hiTo: 'अनन्या', hiFrom: 'विहान' }
     },
     {
@@ -480,7 +480,47 @@
       .replace(/\{from\}/g, fromName || 'Someone Special');
   }
 
+
+  const QUICK_REWRITES = {
+    friends: [
+      { label: 'Emotional', text: '2026 mein jo saath diya uske liye dil se shukriya. 2027 mein bhi hamari dosti aisi hi pakki rahe!' },
+      { label: 'Funny', text: 'Naya saal aa gaya hai, par tumhari free party abhi tak pending hai! 2027 mein hisaab barabar hoga.' },
+      { label: 'Short', text: 'Naye sapne, nayi khushiyan, wahi purani dosti. Happy New Year 2027!' }
+    ],
+    love: [
+      { label: 'Emotional', text: 'Har naye saal ki meri bas ek hi dua hai — mera har kal tumhare saath shuru ho aur tumhare saath khatam.' },
+      { label: 'Funny', text: '2027 mein bhi tumhare nakhre uthane ka contract renew kar diya hai. Happy New Year, meri jaan!' },
+      { label: 'Short', text: 'Saal naya hai, par mera pyaar aur meri pehli wish ab bhi sirf tum ho. Happy 2027!' }
+    ],
+    couple: [
+      { label: 'Emotional', text: 'Zindagi ka sabse khoobsurat safar tumhare saath hai. 2027 hamare ghar mein aur sukoon aur khushiyan laye.' },
+      { label: 'Funny', text: 'Ek aur saal saath, thodi nok-jhok aur dher saara pyaar — 2027 mein chai meri taraf se!' },
+      { label: 'Short', text: 'Har naye saal mein tumhe phir se chunna mera sabse khubsurat faisla hai. Happy 2027!' }
+    ],
+    family: [
+      { label: 'Emotional', text: 'Aapka aashirwad aur pyaar hi hamari sabse badi taaqat hai. 2027 mein aap sada swasth aur khush rahein.' },
+      { label: 'Funny', text: 'Naya saal mubarak! Is saal ghar mein khushiyan double aur daant thodi kam mile toh maza aa jaye!' },
+      { label: 'Short', text: 'Hamare parivaar ke har sadasya ke liye sehat, sukoon aur dher saari khushiyan. Happy 2027!' }
+    ],
+    colleague: [
+      { label: 'Emotional', text: 'Aapke margdarshan aur support ne 2026 ko yaadgar banaya. 2027 aapke liye nayi unchaiyan aur sukoon laye.' },
+      { label: 'Funny', text: 'May 2027 bring fewer long meetings, smoother deadlines, and big celebrations ahead! Happy New Year!' },
+      { label: 'Short', text: 'Wishing you good health, fresh milestones, and great success throughout 2027.' }
+    ],
+    special: [
+      { label: 'Emotional', text: 'Kuch log bina kahe bhi dil ke bahut kareeb hote hain. Dua hai 2027 tumhari zindagi mein roshni bhar de.' },
+      { label: 'Funny', text: '2027 ka pehla resolution: thoda zyada baat karna aur kam gayab rehna. Deal? Happy New Year!' },
+      { label: 'Short', text: 'Tumhara 2027 utna hi khoobsurat ho jitni tumhari muskaan. Happy New Year!' }
+    ]
+  };
+
+  function getQuickRewrites(categoryId) {
+    return QUICK_REWRITES[categoryId] || QUICK_REWRITES.friends;
+  }
+
   global.WishBoxData = Object.freeze({
+    QUICK_REWRITES,
+    getQuickRewrites,
     CATEGORIES,
     TEMPLATES,
     LIMIT,
