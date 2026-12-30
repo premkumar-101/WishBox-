@@ -1,64 +1,106 @@
-/* WishBox Service Worker — Step 5 Final Build — 24 Templates (Cache v4)
- * Bump CACHE_VERSION on every deployment.
+/* WishBox Service Worker — v5 (Cloudflare Pages Redirect-Safe + Offline Cache)
+ * Bump CACHE on every deployment.
  */
-const CACHE_VERSION = 'wishbox-v4';
-const APP_SHELL = [
-  './',
-  './index.html',
-  './w.html',
-  './privacy.html',
-  './terms.html',
-  './css/style.css',
-  './lib/qrcode.js',
-  './js/templates.js',
-  './js/codec.js',
-  './js/qrcard.js',
-  './js/effects.js',
-  './js/envelope.js',
-  './js/receiver.js',
-  './js/app.js',
-  './manifest.json',
-  './img/ui/hero.webp',
-  './img/ui/icon-192.png',
-  './img/parts/envelope-back.svg',
-  './img/parts/envelope-pocket.svg',
-  './img/parts/envelope-flap.svg',
-  './img/parts/wax-seal.svg'
+const CACHE = 'wishbox-v5';
+
+const PAGE_URLS = ['/', '/w'];
+
+const STATIC_ASSETS = [
+  '/css/style.css',
+  '/lib/qrcode.js',
+  '/js/templates.js',
+  '/js/codec.js',
+  '/js/qrcard.js',
+  '/js/effects.js',
+  '/js/envelope.js',
+  '/js/receiver.js',
+  '/js/app.js',
+  '/manifest.json',
+  '/img/ui/hero.webp',
+  '/img/ui/icon-192.png',
+  '/img/parts/envelope-back.svg',
+  '/img/parts/envelope-pocket.svg',
+  '/img/parts/envelope-flap.svg',
+  '/img/parts/wax-seal.svg',
+  '/img/parts/giftbox-base.svg',
+  '/img/parts/giftbox-lid.svg'
 ];
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_VERSION).then((cache) => cache.addAll(APP_SHELL)).catch(() => {})
-  );
-  self.skipWaiting();
+const clean = async (r) =>
+  r.redirected
+    ? new Response(await r.blob(), {
+        status: r.status,
+        statusText: r.statusText,
+        headers: r.headers
+      })
+    : r;
+
+self.addEventListener('install', (e) => {
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    for (const url of PAGE_URLS) {
+      try {
+        const r = await fetch(url, { cache: 'reload' });
+        if (r.ok) await c.put(url, await clean(r));
+      } catch (_) {}
+    }
+    for (const url of STATIC_ASSETS) {
+      try {
+        const r = await fetch(url, { cache: 'reload' });
+        if (r.ok) await c.put(url, await clean(r));
+      } catch (_) {}
+    }
+    await self.skipWaiting();
+  })());
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_VERSION).map((k) => caches.delete(k)))
-    )
-  );
-  self.clients.claim();
+self.addEventListener('activate', (e) => {
+  e.waitUntil((async () => {
+    for (const k of await caches.keys()) {
+      if (k !== CACHE) await caches.delete(k);
+    }
+    await self.clients.claim();
+  })());
 });
 
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
+self.addEventListener('fetch', (e) => {
+  if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
 
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const fetchPromise = fetch(event.request)
-        .then((response) => {
-          if (response && response.status === 200 && response.type === 'basic') {
-            const clone = response.clone();
-            caches.open(CACHE_VERSION).then((cache) => cache.put(event.request, clone));
-          }
-          return response;
-        })
-        .catch(() => cached);
-      return cached || fetchPromise;
-    })
-  );
+  // Navigation requests: network-first with redirect cleaning, offline fallback
+  if (e.request.mode === 'navigate') {
+    e.respondWith((async () => {
+      try {
+        const r = await fetch(e.request);
+        return await clean(r);
+      } catch (_) {
+        let path = url.pathname;
+        if (path === '/index.html') path = '/';
+        if (path === '/w.html') path = '/w';
+        return (
+          (await caches.match(path, { ignoreSearch: true })) ||
+          (await caches.match('/')) ||
+          Response.error()
+        );
+      }
+    })());
+    return;
+  }
+
+  // Static assets (CSS, JS, fonts, images): stale-while-revalidate
+  e.respondWith((async () => {
+    const cached = await caches.match(e.request);
+    const fetchPromise = fetch(e.request)
+      .then(async (r) => {
+        if (r && r.ok && r.type === 'basic') {
+          const cleaned = await clean(r.clone());
+          const c = await caches.open(CACHE);
+          c.put(e.request, cleaned).catch(() => {});
+        }
+        return r;
+      })
+      .catch(() => cached);
+    return cached || fetchPromise;
+  })());
 });
