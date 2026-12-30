@@ -1,7 +1,7 @@
-/* WishBox Service Worker — Step 4 Complete Build (Cache v3)
+/* WishBox Service Worker — Step 5 Final Build — 24 Templates (Cache v4)
  * Bump CACHE_VERSION on every deployment.
  */
-const CACHE_VERSION = 'wishbox-v3';
+const CACHE_VERSION = 'wishbox-v4';
 const APP_SHELL = [
   './',
   './index.html',
