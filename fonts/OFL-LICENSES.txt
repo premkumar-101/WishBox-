@@ -1,0 +1,13 @@
+OPEN-LICENSE SELF-HOSTED FONTS IN THIS REPOSITORY
+
+All .woff2 font files bundled in /fonts are open-source fonts licensed under the SIL Open Font License, Version 1.1 (OFL-1.1), allowing free commercial and non-commercial use, modification, and redistribution without tracking or external font CDN requests:
+
+- Pinyon Script (Nicole Fally) — SIL OFL 1.1
+- Dancing Script (Impallari Type) — SIL OFL 1.1
+- Playfair Display (Claus Eggers Sørensen) — SIL OFL 1.1
+- Cormorant Garamond (Christian Thalmann / Catharsis Fonts) — SIL OFL 1.1
+- Plus Jakarta Sans (Tokotype) — SIL OFL 1.1
+- Noto Serif Devanagari (Google) — SIL OFL 1.1
+- Noto Sans Devanagari (Google) — SIL OFL 1.1
+
+Full SIL Open Font License 1.1 text: https://openfontlicense.org/
