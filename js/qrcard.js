@@ -1,0 +1,313 @@
+/* WishBox — QR Card Generator & Share Module (Step 3)
+ * Renders a 1080x1920 vertical luxury QR card on HTML5 Canvas with
+ * high-contrast dark modules on pure white + 4-module quiet zone for reliable scanning.
+ */
+(function (global) {
+  'use strict';
+
+  const CARD_W = 1080;
+  const CARD_H = 1920;
+
+  function loadImage(src) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  function drawFittedCenteredText(ctx, text, x, y, maxWidth, startSize, minSize, fontFamily, weight) {
+    let size = startSize;
+    while (size >= minSize) {
+      ctx.font = (weight || '700') + ' ' + size + 'px ' + fontFamily;
+      if (ctx.measureText(text).width <= maxWidth) break;
+      size -= 2;
+    }
+    ctx.fillText(text, x, y, maxWidth);
+  }
+
+  function drawQRMatrix(ctx, qr, boxX, boxY, boxSize) {
+    const quietModules = 4;
+    const totalModules = qr.size + quietModules * 2;
+    const cell = Math.floor(boxSize / totalModules);
+    const actualSize = cell * totalModules;
+    const offsetX = boxX + Math.floor((boxSize - actualSize) / 2);
+    const offsetY = boxY + Math.floor((boxSize - actualSize) / 2);
+
+    // Pure white quiet zone background
+    ctx.fillStyle = '#ffffff';
+    drawRoundedRect(ctx, boxX, boxY, boxSize, boxSize, 36);
+    ctx.fill();
+
+    // High-contrast deep midnight ink for reliable camera scanning
+    ctx.fillStyle = '#090e1c';
+    for (let r = 0; r < qr.size; r++) {
+      for (let c = 0; c < qr.size; c++) {
+        if (qr.modules[r][c]) {
+          ctx.fillRect(
+            offsetX + (c + quietModules) * cell,
+            offsetY + (r + quietModules) * cell,
+            cell,
+            cell
+          );
+        }
+      }
+    }
+  }
+
+  async function renderCardCanvas(options) {
+    const encoder = global.WishBoxQREncoder;
+    if (!encoder) throw new Error('QR encoder not loaded');
+
+    const { template, to, from, url } = options;
+    const ecLevel = url.length > 340 ? 'L' : 'M';
+    const qr = encoder.encode(url, ecLevel);
+
+    if (document.fonts && document.fonts.ready) {
+      try { await document.fonts.ready; } catch (_) {}
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = CARD_W;
+    canvas.height = CARD_H;
+    const ctx = canvas.getContext('2d');
+
+    // 1. Base background
+    const isDark = !template || template.tone !== 'light';
+    const bgGrad = ctx.createLinearGradient(0, 0, CARD_W, CARD_H);
+    if (isDark) {
+      bgGrad.addColorStop(0, '#070c18');
+      bgGrad.addColorStop(0.5, '#121b33');
+      bgGrad.addColorStop(1, '#070b15');
+    } else {
+      bgGrad.addColorStop(0, '#f8f2e8');
+      bgGrad.addColorStop(0.5, '#efe4d4');
+      bgGrad.addColorStop(1, '#f4eadc');
+    }
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, CARD_W, CARD_H);
+
+    // 2. Template artwork cover
+    if (template && template.bgImage) {
+      const bgImg = await loadImage(template.bgImage);
+      if (bgImg) {
+        const scale = Math.max(CARD_W / bgImg.width, CARD_H / bgImg.height);
+        const dw = bgImg.width * scale;
+        const dh = bgImg.height * scale;
+        ctx.drawImage(bgImg, (CARD_W - dw) / 2, (CARD_H - dh) / 2, dw, dh);
+      }
+    }
+
+    // 3. Soft readability veil over center
+    const veil = ctx.createRadialGradient(
+      CARD_W / 2, CARD_H * 0.5, 120,
+      CARD_W / 2, CARD_H * 0.5, CARD_H * 0.62
+    );
+    if (isDark) {
+      veil.addColorStop(0, 'rgba(6, 10, 20, 0.72)');
+      veil.addColorStop(1, 'rgba(6, 10, 20, 0.48)');
+    } else {
+      veil.addColorStop(0, 'rgba(255, 251, 245, 0.84)');
+      veil.addColorStop(1, 'rgba(255, 251, 245, 0.52)');
+    }
+    ctx.fillStyle = veil;
+    ctx.fillRect(0, 0, CARD_W, CARD_H);
+
+    // 4. Fine champagne-gold double frame
+    const accent = (template && template.accentColor) || '#e8c474';
+    const primaryInk = isDark ? '#fdf6e7' : '#261e18';
+    const mutedInk = isDark ? 'rgba(253, 246, 231, 0.82)' : 'rgba(38, 30, 24, 0.76)';
+
+    ctx.strokeStyle = accent;
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 3;
+    drawRoundedRect(ctx, 56, 56, CARD_W - 112, CARD_H - 112, 44);
+    ctx.stroke();
+    ctx.globalAlpha = 0.25;
+    ctx.lineWidth = 1.5;
+    drawRoundedRect(ctx, 74, 74, CARD_W - 148, CARD_H - 148, 34);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    // 5. Top Eyebrow & Recipient Title
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    ctx.fillStyle = accent;
+    ctx.font = '700 28px "Plus Jakarta Sans", "Noto Sans Devanagari", sans-serif';
+    ctx.fillText('WISHBOX  •  NEW YEAR 2027', CARD_W / 2, 230);
+
+    ctx.fillStyle = mutedInk;
+    ctx.font = '400 38px "Cormorant Garamond", "Noto Serif Devanagari", Georgia, serif';
+    ctx.fillText('A Sealed New Year Wish For', CARD_W / 2, 325);
+
+    ctx.fillStyle = primaryInk;
+    drawFittedCenteredText(
+      ctx,
+      to || 'You',
+      CARD_W / 2,
+      425,
+      CARD_W - 190,
+      86,
+      46,
+      '"Playfair Display", "Noto Serif Devanagari", Georgia, serif',
+      '700'
+    );
+
+    // Subtle divider line
+    ctx.fillStyle = accent;
+    ctx.fillRect(CARD_W / 2 - 70, 495, 140, 3);
+
+    // 6. Pure White QR Container with soft drop shadow
+    const qrBoxSize = 680;
+    const qrBoxX = (CARD_W - qrBoxSize) / 2;
+    const qrBoxY = 585;
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.35)';
+    ctx.shadowBlur = 44;
+    ctx.shadowOffsetY = 16;
+    ctx.fillStyle = '#ffffff';
+    drawRoundedRect(ctx, qrBoxX, qrBoxY, qrBoxSize, qrBoxSize, 36);
+    ctx.fill();
+    ctx.restore();
+
+    drawQRMatrix(ctx, qr, qrBoxX, qrBoxY, qrBoxSize);
+
+    // 7. Scan Prompt & Sender Credit
+    ctx.fillStyle = accent;
+    drawFittedCenteredText(
+      ctx,
+      'Scan to Unseal Your Wish',
+      CARD_W / 2,
+      1375,
+      CARD_W - 180,
+      48,
+      32,
+      '"Playfair Display", "Noto Serif Devanagari", Georgia, serif',
+      '700'
+    );
+
+    ctx.fillStyle = mutedInk;
+    ctx.font = '400 32px "Plus Jakarta Sans", "Noto Sans Devanagari", sans-serif';
+    ctx.fillText('Point your phone camera at the QR code', CARD_W / 2, 1445);
+
+    if (from) {
+      ctx.fillStyle = primaryInk;
+      drawFittedCenteredText(
+        ctx,
+        'From ' + from,
+        CARD_W / 2,
+        1585,
+        CARD_W - 200,
+        44,
+        28,
+        '"Playfair Display", "Noto Serif Devanagari", Georgia, serif',
+        '700'
+      );
+    }
+
+    ctx.fillStyle = mutedInk;
+    ctx.globalAlpha = 0.72;
+    ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Powered by Rudra', CARD_W / 2, 1775);
+    ctx.globalAlpha = 1;
+
+    return {
+      canvas: canvas,
+      qrVersion: qr.version,
+      ecLevel: ecLevel
+    };
+  }
+
+  function canvasToBlob(canvas) {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob((blob) => {
+        if (blob) resolve(blob);
+        else reject(new Error('Canvas export failed'));
+      }, 'image/png');
+    });
+  }
+
+  function safeFilename(name) {
+    const cleaned = String(name || 'Wish')
+      .replace(/[^A-Za-z0-9_-]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 24);
+    return 'WishBox-2027-' + (cleaned || 'Card') + '.png';
+  }
+
+  async function downloadCard(canvas, recipientName) {
+    const blob = await canvasToBlob(canvas);
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = safeFilename(recipientName);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+
+  async function shareCard(canvas, recipientName, shareUrl) {
+    const filename = safeFilename(recipientName);
+    const text = 'I sealed a New Year 2027 wish for you! Open the link or scan the QR card:';
+
+    if (navigator.share) {
+      try {
+        const blob = await canvasToBlob(canvas);
+        const file = new File([blob], filename, { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: 'New Year 2027 Wish — WishBox',
+            text: text,
+            files: [file]
+          });
+          return 'shared_file';
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return 'cancelled';
+      }
+
+      try {
+        await navigator.share({
+          title: 'New Year 2027 Wish — WishBox',
+          text: text,
+          url: shareUrl
+        });
+        return 'shared_url';
+      } catch (err) {
+        if (err && err.name === 'AbortError') return 'cancelled';
+      }
+    }
+
+    await downloadCard(canvas, recipientName);
+    return 'downloaded_fallback';
+  }
+
+  function buildWhatsAppUrl(shareUrl) {
+    const msg = 'I sent you a sealed New Year 2027 wish! Tap to open:\n' + shareUrl;
+    return 'https://wa.me/?text=' + encodeURIComponent(msg);
+  }
+
+  global.WishBoxQR = Object.freeze({
+    ready: true,
+    renderCardCanvas,
+    canvasToBlob,
+    downloadCard,
+    shareCard,
+    buildWhatsAppUrl
+  });
+})(window);
