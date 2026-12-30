@@ -1,5 +1,5 @@
-/* WishBox — Templates & Categories Registry (Step 1 Launch Set)
- * IMPORTANT: Never change existing Template IDs (F1, F2, L1, etc.)
+/* WishBox — Complete 24 Templates & 6 Categories Registry (Step 5 Launch Build)
+ * IMPORTANT: Never change existing Template IDs (F1..S4)
  * or previously shared #d= links will break.
  */
 (function (global) {
@@ -57,7 +57,7 @@
   ];
 
   const TEMPLATES = [
-    /* --- FRIENDS --- */
+    /* --- FRIENDS (F1 - F4) --- */
     {
       id: 'F1',
       category: 'friends',
@@ -90,8 +90,40 @@
       ending: '- {from}',
       sample: { to: 'Rohan', from: 'Siddharth', hiTo: 'रोहन', hiFrom: 'सिद्धार्थ' }
     },
+    {
+      id: 'F3',
+      category: 'friends',
+      name: 'Balloon Party',
+      tone: 'dark',
+      fontStyle: 'editorial',
+      bgImage: './img/bg/F3.webp',
+      fallbackGradient: 'linear-gradient(160deg, #0b1830 0%, #13284b 55%, #091326 100%)',
+      accentColor: '#f4d388',
+      textColor: '#f9f5eb',
+      mutedColor: 'rgba(249, 245, 235, 0.8)',
+      title: 'Cheers to us, {to}',
+      message: 'Tu hai to boring din bhi kahani ban jata hai. 2027 mein aisi aur bahut kahaniyan likhni hain.',
+      ending: '- {from}',
+      sample: { to: 'Aman', from: 'Yash', hiTo: 'अमन', hiFrom: 'यश' }
+    },
+    {
+      id: 'F4',
+      category: 'friends',
+      name: 'Retro Funny',
+      tone: 'dark',
+      fontStyle: 'modern',
+      bgImage: './img/bg/F4.webp',
+      fallbackGradient: 'linear-gradient(160deg, #1b1040 0%, #2d185e 55%, #160c36 100%)',
+      accentColor: '#ffd479',
+      textColor: '#faf6ff',
+      mutedColor: 'rgba(250, 246, 255, 0.82)',
+      title: 'Important Notice for {to}',
+      message: '2027 mein bhi tumhe mujhe jhelna padega. Koi refund, koi exchange nahi. Happy New Year!',
+      ending: '- {from}',
+      sample: { to: 'Vikram', from: 'Rahul', hiTo: 'विक्रम', hiFrom: 'राहुल' }
+    },
 
-    /* --- GF / BF --- */
+    /* --- GF / BF (L1 - L4) --- */
     {
       id: 'L1',
       category: 'love',
@@ -124,8 +156,40 @@
       ending: '- {from}',
       sample: { to: 'Meera', from: 'Aditya', hiTo: 'मीरा', hiFrom: 'आदित्य' }
     },
+    {
+      id: 'L3',
+      category: 'love',
+      name: 'Polaroid Memories',
+      tone: 'light',
+      fontStyle: 'script',
+      bgImage: './img/bg/L3.webp',
+      fallbackGradient: 'linear-gradient(160deg, #f3e8d4 0%, #e7d7bc 52%, #efe2cc 100%)',
+      accentColor: '#7a4526',
+      textColor: '#332419',
+      mutedColor: 'rgba(51, 36, 25, 0.78)',
+      title: 'Hum, 2026 se 2027 tak',
+      message: 'Kuch ladaiyan, bahut saari hasi, aur har baar wapas ek dusre ke paas. Agle saal bhi yahi chahiye.',
+      ending: '- {from}',
+      sample: { to: 'Riya', from: 'Kunal', hiTo: 'रिया', hiFrom: 'कुणाल' }
+    },
+    {
+      id: 'L4',
+      category: 'love',
+      name: 'Promise',
+      tone: 'light',
+      fontStyle: 'script',
+      bgImage: './img/bg/L4.webp',
+      fallbackGradient: 'linear-gradient(160deg, #faf2f0 0%, #f3e2df 52%, #f8edea 100%)',
+      accentColor: '#984356',
+      textColor: '#3a2329',
+      mutedColor: 'rgba(58, 35, 41, 0.78)',
+      title: 'Mera 2027 wala wada, {to}',
+      message: 'Zyada sununga/sunungi, kam ruthunga/ruthungi, aur saath kabhi halka nahi lunga/lungi.',
+      ending: '- {from}',
+      sample: { to: 'Sana', from: 'Arnav', hiTo: 'सना', hiFrom: 'अर्णव' }
+    },
 
-    /* --- HUSBAND / WIFE --- */
+    /* --- HUSBAND / WIFE (C1 - C4) --- */
     {
       id: 'C1',
       category: 'couple',
@@ -158,8 +222,40 @@
       ending: '- {from}',
       sample: { to: 'Kavya', from: 'Dev', hiTo: 'काव्या', hiFrom: 'देव' }
     },
+    {
+      id: 'C3',
+      category: 'couple',
+      name: 'Golden Rings',
+      tone: 'light',
+      fontStyle: 'editorial',
+      bgImage: './img/bg/C3.webp',
+      fallbackGradient: 'linear-gradient(160deg, #f8f2e6 0%, #eee4d0 52%, #f5eee0 100%)',
+      accentColor: '#8d661e',
+      textColor: '#2d2318',
+      mutedColor: 'rgba(45, 35, 24, 0.78)',
+      title: 'Saat pheron se har naye saal tak',
+      message: 'Har saal tumhe phir se chunna mera sabse aasan faisla hai.',
+      ending: '- {from}',
+      sample: { to: 'Nidhi', from: 'Rajat', hiTo: 'निधि', hiFrom: 'रजत' }
+    },
+    {
+      id: 'C4',
+      category: 'couple',
+      name: 'Cozy Home',
+      tone: 'dark',
+      fontStyle: 'editorial',
+      bgImage: './img/bg/C4.webp',
+      fallbackGradient: 'linear-gradient(160deg, #241914 0%, #3a2920 52%, #1d1410 100%)',
+      accentColor: '#f5d495',
+      textColor: '#fbf5ec',
+      mutedColor: 'rgba(251, 245, 236, 0.82)',
+      title: 'Hamare ghar ke naam 2027',
+      message: 'Sehat, barkat, sapne poore, aur dining table par roz hasi.',
+      ending: '- {from}',
+      sample: { to: 'Pooja', from: 'Manish', hiTo: 'पूजा', hiFrom: 'मनीष' }
+    },
 
-    /* --- FAMILY --- */
+    /* --- FAMILY (P1 - P4) --- */
     {
       id: 'P1',
       category: 'family',
@@ -192,8 +288,40 @@
       ending: '- {from}',
       sample: { to: 'Papa', from: 'Rudra', hiTo: 'पापा', hiFrom: 'रुद्र' }
     },
+    {
+      id: 'P3',
+      category: 'family',
+      name: 'Sibling Fun',
+      tone: 'dark',
+      fontStyle: 'modern',
+      bgImage: './img/bg/P3.webp',
+      fallbackGradient: 'linear-gradient(160deg, #1a1148 0%, #2a1c6b 52%, #150d3b 100%)',
+      accentColor: '#ffd67a',
+      textColor: '#f8f6ff',
+      mutedColor: 'rgba(248, 246, 255, 0.82)',
+      title: 'Oye {to}!',
+      message: 'Remote aaj bhi mera, par pyaar thoda sa tera bhi. Happy New Year!',
+      ending: '- {from}',
+      sample: { to: 'Chhotu', from: 'Didi', hiTo: 'छोटू', hiFrom: 'दीदी' }
+    },
+    {
+      id: 'P4',
+      category: 'family',
+      name: 'Family Tree',
+      tone: 'dark',
+      fontStyle: 'editorial',
+      bgImage: './img/bg/P4.webp',
+      fallbackGradient: 'linear-gradient(160deg, #07192f 0%, #0d2b4e 52%, #061426 100%)',
+      accentColor: '#f6d891',
+      textColor: '#f8f6ef',
+      mutedColor: 'rgba(248, 246, 239, 0.82)',
+      title: 'Parivaar, sabse badi khushi',
+      message: '{to}, door ho ya paas, dil ek hi ghar mein hai.',
+      ending: '- {from}',
+      sample: { to: 'Bhaiya', from: 'Rudra', hiTo: 'भैया', hiFrom: 'रुद्र' }
+    },
 
-    /* --- TEACHER / COLLEAGUE --- */
+    /* --- TEACHER / COLLEAGUE (T1 - T4) --- */
     {
       id: 'T1',
       category: 'teacher',
@@ -211,6 +339,22 @@
       sample: { to: 'Sharma Sir', from: 'Rudra', hiTo: 'शर्मा सर', hiFrom: 'रुद्र' }
     },
     {
+      id: 'T2',
+      category: 'teacher',
+      name: 'Books & Stars',
+      tone: 'dark',
+      fontStyle: 'editorial',
+      bgImage: './img/bg/T2.webp',
+      fallbackGradient: 'linear-gradient(160deg, #101e30 0%, #1d334d 52%, #0e1928 100%)',
+      accentColor: '#f4d38a',
+      textColor: '#f8f5ee',
+      mutedColor: 'rgba(248, 245, 238, 0.82)',
+      title: 'Thank you, {to}',
+      message: 'Aapne sirf padhaya nahi, bharosa bhi dilaya. Happy New Year!',
+      ending: '- {from}',
+      sample: { to: 'Verma Ma\'am', from: 'Rudra', hiTo: 'वर्मा मैम', hiFrom: 'रुद्र' }
+    },
+    {
       id: 'T3',
       category: 'teacher',
       name: 'City Lights',
@@ -224,10 +368,26 @@
       title: 'Happy New Year, {to}',
       message: 'Naye goals, acchi team aur dher saari kamyabi.',
       ending: '- {from}',
-      sample: { to: 'Neha', from: 'Team Rudra', hiTo: 'नेहा', hiFrom: 'टीम रुद्र' }
+      sample: { to: 'Deepak', from: 'Prem', hiTo: 'दीपक', hiFrom: 'प्रेम' }
+    },
+    {
+      id: 'T4',
+      category: 'teacher',
+      name: 'Blue Classic',
+      tone: 'dark',
+      fontStyle: 'editorial',
+      bgImage: './img/bg/T4.webp',
+      fallbackGradient: 'linear-gradient(160deg, #0b1c40 0%, #16336e 52%, #091735 100%)',
+      accentColor: '#e5eefc',
+      textColor: '#f5f8ff',
+      mutedColor: 'rgba(245, 248, 255, 0.82)',
+      title: 'Season\'s wishes, {to}',
+      message: 'May 2027 bring you good health, peace and success.',
+      ending: '- {from}',
+      sample: { to: 'Anil', from: 'Rudra', hiTo: 'अनिल', hiFrom: 'रुद्र' }
     },
 
-    /* --- SPECIAL / CRUSH --- */
+    /* --- SPECIAL / CRUSH (S1 - S4) --- */
     {
       id: 'S1',
       category: 'special',
@@ -259,6 +419,38 @@
       message: 'Jo maango, woh mile. Aur thodi si jagah meri dosti ko bhi.',
       ending: '- {from}',
       sample: { to: 'Tara', from: 'Karan', hiTo: 'तारा', hiFrom: 'करण' }
+    },
+    {
+      id: 'S3',
+      category: 'special',
+      name: 'Long Distance',
+      tone: 'dark',
+      fontStyle: 'editorial',
+      bgImage: './img/bg/S3.webp',
+      fallbackGradient: 'linear-gradient(160deg, #0e182e 0%, #1d2d52 52%, #0c1426 100%)',
+      accentColor: '#f7d894',
+      textColor: '#f7f6f2',
+      mutedColor: 'rgba(247, 246, 242, 0.82)',
+      title: 'Door ho, par yaad mein nahi, {to}',
+      message: 'Ghadi alag ho sakti hai, dua ek hi hai.',
+      ending: '- {from}',
+      sample: { to: 'Ishaan', from: 'Naina', hiTo: 'ईशान', hiFrom: 'नैना' }
+    },
+    {
+      id: 'S4',
+      category: 'special',
+      name: 'Sorry & Fresh Start',
+      tone: 'light',
+      fontStyle: 'editorial',
+      bgImage: './img/bg/S4.webp',
+      fallbackGradient: 'linear-gradient(160deg, #fbf4ec 0%, #f5e6d8 52%, #f9efe5 100%)',
+      accentColor: '#8f4f32',
+      textColor: '#36241b',
+      mutedColor: 'rgba(54, 36, 27, 0.78)',
+      title: 'Naya saal, nayi shuruaat?',
+      message: '{to}, jo galti hui uske liye sorry. Jab mann ho, baat karna.',
+      ending: '- {from}',
+      sample: { to: 'Simran', from: 'Rohan', hiTo: 'सिमरन', hiFrom: 'रोहन' }
     }
   ];
 

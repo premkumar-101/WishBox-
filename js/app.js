@@ -181,7 +181,7 @@
 
       const scrim = el('div', 'cat-scrim');
       const body = el('div', 'cat-body');
-      const badge = el('span', 'cat-badge', count + ' Launch Designs');
+      const badge = el('span', 'cat-badge', count + ' Designs');
       const name = el('h3', 'cat-name', cat.name);
       const sub = el('p', 'cat-sub', cat.subtitle);
 
@@ -224,7 +224,7 @@
       const activeCat = data.getCategoryById(state.activeCategory);
       els.galleryCount.textContent = activeCat
         ? activeCat.name + ' — ' + list.length + ' ready designs'
-        : 'Showing all ' + list.length + ' launch designs across 6 categories';
+        : 'Showing all ' + list.length + ' designs across 6 categories';
     }
 
     list.forEach((tpl) => {
