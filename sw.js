@@ -1,7 +1,7 @@
 /* WishBox Service Worker — v5 (Cloudflare Pages Redirect-Safe + Offline Cache)
  * Bump CACHE on every deployment.
  */
-const CACHE = 'wishbox-v5';
+const CACHE = 'wishbox-v6';
 
 const PAGE_URLS = ['/', '/w'];
 
@@ -18,6 +18,8 @@ const STATIC_ASSETS = [
   '/manifest.json',
   '/img/ui/hero.webp',
   '/img/ui/icon-192.png',
+  '/img/ui/icon-512.png',
+  '/img/ui/favicon.png',
   '/img/parts/envelope-back.svg',
   '/img/parts/envelope-pocket.svg',
   '/img/parts/envelope-flap.svg',
