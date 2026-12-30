@@ -1,7 +1,7 @@
-/* WishBox Service Worker — Step 3 Live Build (Cache v2)
+/* WishBox Service Worker — Step 4 Complete Build (Cache v3)
  * Bump CACHE_VERSION on every deployment.
  */
-const CACHE_VERSION = 'wishbox-v2';
+const CACHE_VERSION = 'wishbox-v3';
 const APP_SHELL = [
   './',
   './index.html',
@@ -13,11 +13,17 @@ const APP_SHELL = [
   './js/templates.js',
   './js/codec.js',
   './js/qrcard.js',
+  './js/effects.js',
+  './js/envelope.js',
   './js/receiver.js',
   './js/app.js',
   './manifest.json',
   './img/ui/hero.webp',
-  './img/ui/icon-192.png'
+  './img/ui/icon-192.png',
+  './img/parts/envelope-back.svg',
+  './img/parts/envelope-pocket.svg',
+  './img/parts/envelope-flap.svg',
+  './img/parts/wax-seal.svg'
 ];
 
 self.addEventListener('install', (event) => {

@@ -16,6 +16,8 @@
   <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
+  <canvas id="fx-canvas" class="fx-canvas" aria-hidden="true"></canvas>
+
   <header class="site-header">
     <div class="container header-inner">
       <a href="./index.html" class="brand" aria-label="WishBox Home">
@@ -25,25 +27,35 @@
           <span class="brand-year">2027</span>
         </span>
       </a>
-      <a href="./index.html" class="header-cta">Send a Wish</a>
+      <div class="header-right-group">
+        <button type="button" id="mute-toggle-btn" class="mute-pill" aria-pressed="false">Sound: On</button>
+        <a href="./index.html" class="header-cta">Send a Wish</a>
+      </div>
     </div>
   </header>
 
   <main class="receiver-shell">
-    <!-- State 1: Sealed Wax Envelope -->
+    <!-- State 1: 3D Sealed Wax Envelope -->
     <section id="receiver-sealed" class="receiver-box" hidden aria-label="Sealed New Year Wish">
       <span class="eyebrow">New Year 2027</span>
       <h1 id="sealed-for" class="section-title receiver-for">For You</h1>
       <p class="section-desc receiver-sub">Someone sealed a special New Year wish for you.</p>
 
       <button type="button" id="open-envelope-btn" class="envelope-tap-btn" aria-label="Tap to unseal envelope">
-        <span class="env-visual env-interactive" aria-hidden="true">
-          <img src="./img/parts/envelope-back.svg" alt="">
-          <img src="./img/parts/envelope-pocket.svg" alt="">
-          <img src="./img/parts/envelope-flap.svg" alt="" class="env-flap">
-          <img src="./img/parts/wax-seal.svg" alt="" class="env-seal">
+        <span id="env-3d-stage" class="env-3d-stage" aria-hidden="true">
+          <span class="env-aura"></span>
+          <img src="./img/parts/envelope-back.svg" alt="" class="env-layer env-back-layer">
+          <span class="env-peek-card">
+            <span class="env-peek-kicker">2027</span>
+            <span id="env-peek-title" class="env-peek-title">Happy New Year!</span>
+          </span>
+          <img src="./img/parts/envelope-pocket.svg" alt="" class="env-layer env-pocket-layer">
+          <span class="env-flap-hinge">
+            <img src="./img/parts/envelope-flap.svg" alt="" class="env-flap-img">
+          </span>
+          <img src="./img/parts/wax-seal.svg" alt="" class="env-seal-layer">
         </span>
-        <span class="btn-primary env-cta-pill">Tap to Open Envelope</span>
+        <span class="btn-primary env-cta-pill">Tap to Break Seal &amp; Open</span>
       </button>
     </section>
 
@@ -80,8 +92,8 @@
 
   <script src="./js/templates.js" defer></script>
   <script src="./js/codec.js" defer></script>
-  <script src="./js/envelope.js" defer></script>
   <script src="./js/effects.js" defer></script>
+  <script src="./js/envelope.js" defer></script>
   <script src="./js/receiver.js" defer></script>
 </body>
 </html>
