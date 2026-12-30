@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>You Have a New Year 2027 Wish — WishBox</title>
+  <meta name="description" content="Someone sent you a private New Year 2027 wish sealed inside a WishBox envelope. Tap to open.">
+  <meta name="theme-color" content="#090d1a">
+  <meta property="og:title" content="You Have a New Year 2027 Wish — WishBox">
+  <meta property="og:description" content="Tap to unseal your private New Year 2027 wish.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="./img/ui/og-share.webp">
+  <link rel="icon" type="image/png" href="./img/ui/favicon.png">
+  <link rel="apple-touch-icon" href="./img/ui/icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="./index.html" class="brand" aria-label="WishBox Home">
+        <img src="./img/ui/icon-192.png" alt="" class="brand-mark" width="34" height="34">
+        <span class="brand-text">
+          <span class="brand-name">WishBox</span>
+          <span class="brand-year">2027</span>
+        </span>
+      </a>
+      <a href="./index.html" class="header-cta">Send a Wish</a>
+    </div>
+  </header>
+
+  <main class="receiver-shell">
+    <!-- State 1: Sealed Wax Envelope -->
+    <section id="receiver-sealed" class="receiver-box" hidden aria-label="Sealed New Year Wish">
+      <span class="eyebrow">New Year 2027</span>
+      <h1 id="sealed-for" class="section-title receiver-for">For You</h1>
+      <p class="section-desc receiver-sub">Someone sealed a special New Year wish for you.</p>
+
+      <button type="button" id="open-envelope-btn" class="envelope-tap-btn" aria-label="Tap to unseal envelope">
+        <span class="env-visual env-interactive" aria-hidden="true">
+          <img src="./img/parts/envelope-back.svg" alt="">
+          <img src="./img/parts/envelope-pocket.svg" alt="">
+          <img src="./img/parts/envelope-flap.svg" alt="" class="env-flap">
+          <img src="./img/parts/wax-seal.svg" alt="" class="env-seal">
+        </span>
+        <span class="btn-primary env-cta-pill">Tap to Open Envelope</span>
+      </button>
+    </section>
+
+    <!-- State 2: Opened Wish Card -->
+    <section id="receiver-card-view" class="receiver-card-stage" hidden aria-label="Your New Year Wish">
+      <div id="receiver-card-slot" class="receiver-card-slot"></div>
+      <div class="receiver-actions">
+        <button type="button" id="replay-btn" class="btn-secondary">Replay</button>
+        <a href="./index.html" class="btn-primary">Send a Wish Too</a>
+      </div>
+    </section>
+
+    <!-- State 3: Friendly Error / Broken Link -->
+    <section id="receiver-error" class="receiver-box" hidden aria-label="Invalid Wish Link">
+      <span class="eyebrow">Link Unavailable</span>
+      <h1 class="section-title receiver-for">This Envelope Could Not Open</h1>
+      <p class="section-desc receiver-sub">
+        The link looks incomplete or damaged. Ask your friend to send the full link again, or create your own New Year 2027 wish in seconds.
+      </p>
+      <a href="./index.html" class="btn-primary">Create a New Wish</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="./index.html">Home</a>
+        <a href="./privacy.html">Privacy</a>
+        <a href="./terms.html">Terms</a>
+      </nav>
+      <p class="footer-brand">Powered by <strong>Rudra</strong> &bull; Private by Design</p>
+    </div>
+  </footer>
+
+  <script src="./js/templates.js" defer></script>
+  <script src="./js/codec.js" defer></script>
+  <script src="./js/envelope.js" defer></script>
+  <script src="./js/effects.js" defer></script>
+  <script src="./js/receiver.js" defer></script>
+</body>
+</html>

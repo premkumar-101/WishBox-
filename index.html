@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>WishBox — New Year 2027 Sealed Wishes</title>
+  <meta name="description" content="Choose a luxury New Year 2027 card, personalize your message, and share a private sealed envelope link or QR card. No login, no tracking.">
+  <meta name="theme-color" content="#090d1a">
+  <meta property="og:title" content="WishBox — New Year 2027 Wishes">
+  <meta property="og:description" content="A private New Year 2027 wish sealed in a royal envelope. Tap to open or create your own.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="./img/ui/og-share.webp">
+  <link rel="icon" type="image/png" href="./img/ui/favicon.png">
+  <link rel="apple-touch-icon" href="./img/ui/icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="./index.html" id="brand-home-link" class="brand" aria-label="WishBox Home">
+        <img src="./img/ui/icon-192.png" alt="" class="brand-mark" width="34" height="34">
+        <span class="brand-text">
+          <span class="brand-name">WishBox</span>
+          <span class="brand-year">2027</span>
+        </span>
+      </a>
+      <button type="button" id="header-browse-btn" class="header-cta">Browse Cards</button>
+    </div>
+  </header>
+
+  <!-- ==================== VIEW A & B: HOME + GALLERY ==================== -->
+  <main id="browse-view">
+    <section class="hero-section">
+      <div class="container">
+        <div class="hero-card">
+          <div class="hero-media">
+            <img src="./img/ui/hero.webp" alt="A cream cotton envelope sealed with a crimson-gold wax seal on midnight velvet" width="1280" height="720" fetchpriority="high">
+          </div>
+          <div class="hero-content">
+            <span class="eyebrow">New Year 2027 Edition</span>
+            <h1 class="hero-title">Seal Your New Year Wish in a Royal Envelope</h1>
+            <p class="hero-sub">Pick a handcrafted design, add your names, personalize the words, and share a private link or scannable QR card — zero login, zero tracking.</p>
+            <div class="hero-actions">
+              <button type="button" id="hero-start-btn" class="btn-primary">Create a Wish</button>
+              <a href="#gallery-section" class="btn-secondary">Browse All 12 Designs</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="steps-strip" aria-label="How WishBox works">
+          <div class="step-pill">
+            <span class="step-num">1</span>
+            <span class="step-label">Pick &amp; Personalize</span>
+          </div>
+          <div class="step-pill">
+            <span class="step-num">2</span>
+            <span class="step-label">Share Link or QR</span>
+          </div>
+          <div class="step-pill">
+            <span class="step-num">3</span>
+            <span class="step-label">Tap to Unseal</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="categories-section" class="section-block" aria-labelledby="categories-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">6 Curated Collections</span>
+          <h2 id="categories-heading" class="section-title">Who Are You Wishing?</h2>
+          <p class="section-desc">Tap a collection to explore designs tailored for your bond.</p>
+        </div>
+        <div id="categories-grid" class="categories-grid"></div>
+      </div>
+    </section>
+
+    <section id="gallery-section" class="section-block" aria-labelledby="gallery-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">Launch Collection</span>
+          <h2 id="gallery-heading" class="section-title">Choose Your Card Design</h2>
+          <p id="gallery-count" class="section-desc">Showing all 12 launch designs across 6 categories</p>
+        </div>
+
+        <div id="filter-bar" class="filter-bar" role="toolbar" aria-label="Filter templates by category"></div>
+        <div id="gallery-grid" class="gallery-grid"></div>
+
+        <div class="envelope-showcase" aria-label="Sealed envelope experience preview">
+          <div class="env-visual" aria-hidden="true">
+            <img src="./img/parts/envelope-back.svg" alt="">
+            <img src="./img/parts/envelope-pocket.svg" alt="">
+            <img src="./img/parts/envelope-flap.svg" alt="" class="env-flap">
+            <img src="./img/parts/wax-seal.svg" alt="" class="env-seal">
+          </div>
+          <div>
+            <span class="section-kicker">Interactive Reveal</span>
+            <h3 class="section-title">Every Wish Arrives Wax-Sealed</h3>
+            <p class="section-desc">When your recipient opens your link or scans your QR card, they break the wax seal, watch the envelope open, and read your personal message — all inside their browser with zero server storage.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== VIEW C: EDITOR ==================== -->
+  <section id="editor-view" class="workspace-view" hidden aria-label="Customize your wish">
+    <div class="container">
+      <div class="view-topbar">
+        <button type="button" id="editor-back-btn" class="btn-ghost">&larr; Back to Designs</button>
+        <div class="view-topbar-right">
+          <span id="editor-tpl-badge" class="tpl-id-chip">F1</span>
+          <button type="button" id="btn-clear-draft" class="btn-ghost btn-ghost-sm">Clear Draft</button>
+        </div>
+      </div>
+
+      <div class="editor-layout">
+        <!-- Live Preview Column -->
+        <div class="editor-preview-col">
+          <div class="editor-preview-header">
+            <span class="section-kicker">Live Card Preview</span>
+            <h2 id="editor-tpl-name" class="editor-tpl-title">Golden Night</h2>
+          </div>
+          <div id="editor-card-slot" class="editor-card-slot"></div>
+        </div>
+
+        <!-- Form Controls Column -->
+        <div class="editor-form-col">
+          <div class="form-panel">
+            <h3 class="panel-heading">1. Add Names</h3>
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="input-to" class="field-label">Who is this wish for? *</label>
+                <span id="count-to" class="char-counter">0 / 30</span>
+              </div>
+              <input type="text" id="input-to" class="text-input" maxlength="30" autocomplete="off" placeholder="e.g. Priya, Maa, आरव ✨">
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="input-from" class="field-label">Your Name</label>
+                <span id="count-from" class="char-counter">0 / 30</span>
+              </div>
+              <input type="text" id="input-from" class="text-input" maxlength="30" autocomplete="off" placeholder="e.g. Rudra, रुद्र">
+            </div>
+          </div>
+
+          <div class="form-panel">
+            <div class="panel-heading-row">
+              <h3 class="panel-heading">2. Personalize Words</h3>
+              <button type="button" id="btn-restore-original" class="btn-restore">Restore Original</button>
+            </div>
+            <p class="panel-hint">Only the words change — fonts, colors, and layout stay crafted to match this card.</p>
+
+            <!-- Title Edit Block -->
+            <div class="edit-block" data-block="title">
+              <div class="edit-block-head">
+                <span class="edit-block-label">Heading</span>
+                <div class="edit-block-actions">
+                  <span id="count-title" class="char-counter">0 / 40</span>
+                  <button type="button" class="pencil-btn" data-edit-toggle="title" aria-expanded="false">
+                    <span class="pencil-icon" aria-hidden="true">&#9998;</span> Edit
+                  </button>
+                </div>
+              </div>
+              <p id="preview-text-title" class="edit-block-summary"></p>
+              <div id="edit-wrap-title" class="edit-input-wrap" hidden>
+                <input type="text" id="input-title" class="text-input" maxlength="40">
+              </div>
+            </div>
+
+            <!-- Message Edit Block -->
+            <div class="edit-block" data-block="message">
+              <div class="edit-block-head">
+                <span class="edit-block-label">Message</span>
+                <div class="edit-block-actions">
+                  <span id="count-message" class="char-counter">0 / 280</span>
+                  <button type="button" class="pencil-btn" data-edit-toggle="message" aria-expanded="false">
+                    <span class="pencil-icon" aria-hidden="true">&#9998;</span> Edit
+                  </button>
+                </div>
+              </div>
+              <p id="preview-text-message" class="edit-block-summary"></p>
+              <div id="edit-wrap-message" class="edit-input-wrap" hidden>
+                <textarea id="input-message" class="text-input text-area" rows="4" maxlength="280"></textarea>
+              </div>
+            </div>
+
+            <!-- Ending Edit Block -->
+            <div class="edit-block" data-block="ending">
+              <div class="edit-block-head">
+                <span class="edit-block-label">Signature / Ending</span>
+                <div class="edit-block-actions">
+                  <span id="count-ending" class="char-counter">0 / 80</span>
+                  <button type="button" class="pencil-btn" data-edit-toggle="ending" aria-expanded="false">
+                    <span class="pencil-icon" aria-hidden="true">&#9998;</span> Edit
+                  </button>
+                </div>
+              </div>
+              <p id="preview-text-ending" class="edit-block-summary"></p>
+              <div id="edit-wrap-ending" class="edit-input-wrap" hidden>
+                <input type="text" id="input-ending" class="text-input" maxlength="80">
+              </div>
+            </div>
+          </div>
+
+          <p id="editor-error" class="form-error" role="alert" aria-live="polite"></p>
+          <button type="button" id="btn-generate" class="btn-primary btn-full">Generate Wish Link &amp; QR Card</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW D: RESULT + QR CARD ==================== -->
+  <section id="result-view" class="workspace-view" hidden aria-label="Your generated wish link and QR card">
+    <div class="container">
+      <div class="view-topbar">
+        <button type="button" id="result-edit-btn" class="btn-ghost">&larr; Edit Wish</button>
+        <button type="button" id="result-new-btn" class="btn-ghost">Create Another</button>
+      </div>
+
+      <div class="result-banner">
+        <div class="result-seal-badge" aria-hidden="true">
+          <img src="./img/parts/wax-seal.svg" alt="" width="64" height="64">
+        </div>
+        <span class="eyebrow">Sealed &amp; Ready</span>
+        <h2 id="result-heading" class="section-title">Your Wish is Ready to Share!</h2>
+        <p class="section-desc">Anyone with this link or QR card can open the sealed envelope. Nothing was saved to any server.</p>
+      </div>
+
+      <div id="qr-density-warning" class="density-warning" hidden role="status">
+        Your custom message is quite long, which makes the QR code denser. It still works, or you can shorten the message slightly for faster scanning on older cameras.
+      </div>
+
+      <div class="result-grid">
+        <!-- QR Card Preview Column -->
+        <div class="result-qr-col">
+          <div class="qr-card-frame">
+            <img id="qr-preview-img" alt="Scannable 1080x1920 New Year 2027 QR Wish Card" class="qr-preview-img">
+          </div>
+          <p class="qr-meta-note">1080 &times; 1920 Vertical QR Card &bull; Ready for WhatsApp Status &amp; Stories</p>
+        </div>
+
+        <!-- Share Controls Column -->
+        <div class="result-actions-col">
+          <div class="form-panel">
+            <h3 class="panel-heading">Private Wish Link</h3>
+            <div class="link-copy-box">
+              <input type="text" id="result-link-input" class="text-input link-readonly" readonly aria-label="Generated wish link">
+              <button type="button" id="btn-copy-link" class="btn-primary btn-compact">Copy</button>
+            </div>
+            <p id="result-status" class="modal-note" role="status" aria-live="polite"></p>
+
+            <div class="share-stack">
+              <a id="btn-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="btn-whatsapp btn-full">Share on WhatsApp</a>
+              <button type="button" id="btn-download-qr" class="btn-primary btn-full">Download QR Card (PNG)</button>
+              <button type="button" id="btn-share-qr" class="btn-secondary btn-full">Share QR Card</button>
+              <a id="btn-test-receiver" href="./w.html" target="_blank" rel="noopener noreferrer" class="btn-ghost btn-full">Preview as Receiver &rarr;</a>
+            </div>
+          </div>
+
+          <div class="privacy-reminder">
+            <strong>Privacy Note:</strong> Editing a link after sharing isn&rsquo;t possible because no copy is stored on our servers. To change anything, click <em>Edit Wish</em> to generate a fresh link.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Full-Screen Template Preview Modal -->
+  <div id="preview-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
+    <div class="modal-panel">
+      <div class="modal-top">
+        <div class="modal-title-wrap">
+          <h3 id="modal-title" class="modal-title">Template Preview</h3>
+          <span id="modal-cat" class="modal-cat"></span>
+        </div>
+        <button type="button" id="modal-close" class="modal-close" aria-label="Close preview">&times;</button>
+      </div>
+
+      <div id="modal-card-wrap" class="modal-card-wrap"></div>
+
+      <div class="modal-controls">
+        <div class="script-toggle-row">
+          <span>Preview Name Script</span>
+          <button type="button" id="modal-lang-toggle" class="toggle-chip">Test Hindi Names (हिन्दी)</button>
+        </div>
+        <button type="button" id="modal-customize-btn" class="btn-primary">Customize This Card</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="container">
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="./index.html">Home</a>
+        <a href="./privacy.html">Privacy</a>
+        <a href="./terms.html">Terms</a>
+      </nav>
+      <p class="footer-brand">Powered by <strong>Rudra</strong> &bull; Private by Design</p>
+    </div>
+  </footer>
+
+  <script src="./lib/qrcode.js" defer></script>
+  <script src="./js/templates.js" defer></script>
+  <script src="./js/codec.js" defer></script>
+  <script src="./js/qrcard.js" defer></script>
+  <script src="./js/app.js" defer></script>
+</body>
+</html>
