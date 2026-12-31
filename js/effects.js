@@ -15,6 +15,7 @@
   let particles = [];
   let sparks = [];
   let dust = [];
+  let petals = [];
   let fireworkTimers = [];
   let stopTimer = null;
   let audioCtx = null;
@@ -113,20 +114,83 @@
     }
   }
 
-  function spawnGoldDust(count) {
+  function spawnGoldDust(count, glowScale) {
     const w = window.innerWidth;
     const h = window.innerHeight;
+    const scale = glowScale || 1;
     for (let i = 0; i < count; i++) {
       dust.push({
         x: Math.random() * w,
         y: Math.random() * h,
-        vx: (Math.random() - 0.5) * 0.35,
-        vy: -0.25 - Math.random() * 0.45,
-        r: 1.2 + Math.random() * 2.2,
+        vx: (Math.random() - 0.5) * 0.38,
+        vy: -0.25 - Math.random() * 0.48,
+        r: (1.2 + Math.random() * 2.2) * scale,
         alpha: 0.25 + Math.random() * 0.55,
-        phase: Math.random() * Math.PI * 2
+        phase: Math.random() * Math.PI * 2,
+        color: i % 4 === 0 ? '#fff6dc' : '#f6dfa5'
       });
     }
+  }
+
+  function spawnSideConfetti(count) {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const partyColors = ['#f6dfa5', '#ff7aa2', '#ffd166', '#64c89b', '#7cc6fe', '#fff4d6'];
+    for (let i = 0; i < count; i++) {
+      const fromLeft = i % 2 === 0;
+      const startX = fromLeft ? w * 0.08 : w * 0.92;
+      const startY = h * (0.45 + Math.random() * 0.25);
+      const angle = fromLeft
+        ? (-Math.PI * 0.38 + (Math.random() - 0.5) * 0.55)
+        : (-Math.PI * 0.62 + (Math.random() - 0.5) * 0.55);
+      const speed = 4.5 + Math.random() * 7.5;
+      particles.push({
+        x: startX,
+        y: startY,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - Math.random() * 2.5,
+        size: 6 + Math.random() * 6,
+        color: partyColors[Math.floor(Math.random() * partyColors.length)],
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.26,
+        life: 1,
+        decay: 0.005 + Math.random() * 0.004
+      });
+    }
+  }
+
+  function spawnHeartsAndPetals(count) {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    const roseColors = ['#f28ca6', '#e05777', '#f7b2c4', '#f6dfa5', '#d94b6b'];
+    for (let i = 0; i < count; i++) {
+      const isHeart = i % 2 === 0;
+      petals.push({
+        kind: isHeart ? 'heart' : 'petal',
+        x: Math.random() * w,
+        y: isHeart ? (h + 15 + Math.random() * 140) : (-15 - Math.random() * 140),
+        vx: (Math.random() - 0.5) * 0.6,
+        vy: isHeart ? (-0.9 - Math.random() * 1.1) : (0.9 + Math.random() * 1.1),
+        size: isHeart ? (7 + Math.random() * 6) : (6 + Math.random() * 5),
+        color: roseColors[Math.floor(Math.random() * roseColors.length)],
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.05,
+        sway: Math.random() * Math.PI * 2,
+        swaySpeed: 0.025 + Math.random() * 0.025,
+        life: 1,
+        decay: 0.003 + Math.random() * 0.0025
+      });
+    }
+  }
+
+  function drawHeartShape(c, size) {
+    const s = size * 0.5;
+    c.beginPath();
+    c.moveTo(0, s * 0.4);
+    c.bezierCurveTo(-s * 1.1, -s * 0.5, -s * 0.6, -s * 1.25, 0, -s * 0.45);
+    c.bezierCurveTo(s * 0.6, -s * 1.25, s * 1.1, -s * 0.5, 0, s * 0.4);
+    c.closePath();
+    c.fill();
   }
 
   function tick() {
@@ -149,7 +213,7 @@
       if (d.y < -10) d.y = h + 10;
       const twinkle = d.alpha * (0.65 + 0.35 * Math.sin(d.phase));
       ctx.globalAlpha = twinkle;
-      ctx.fillStyle = '#f6dfa5';
+      ctx.fillStyle = d.color || '#f6dfa5';
       ctx.beginPath();
       ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
       ctx.fill();
@@ -201,9 +265,38 @@
       ctx.fill();
     }
 
+    // 4. Floating hearts & rose petals
+    for (let i = petals.length - 1; i >= 0; i--) {
+      const pt = petals[i];
+      pt.sway += pt.swaySpeed;
+      pt.x += pt.vx + Math.sin(pt.sway) * 0.65;
+      pt.y += pt.vy;
+      pt.rot += pt.vrot;
+      pt.life -= pt.decay;
+
+      if (pt.life <= 0 || pt.y < -60 || pt.y > h + 60) {
+        petals.splice(i, 1);
+        continue;
+      }
+
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(0.92, pt.life));
+      ctx.translate(pt.x, pt.y);
+      ctx.rotate(pt.rot);
+      ctx.fillStyle = pt.color;
+      if (pt.kind === 'heart') {
+        drawHeartShape(ctx, pt.size);
+      } else {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, pt.size * 0.65, pt.size * 0.36, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
     ctx.globalAlpha = 1;
 
-    if (particles.length > 0 || sparks.length > 0 || dust.length > 0) {
+    if (particles.length > 0 || sparks.length > 0 || dust.length > 0 || petals.length > 0) {
       rafId = requestAnimationFrame(tick);
     } else {
       rafId = null;
@@ -230,6 +323,7 @@
     particles = [];
     sparks = [];
     dust = [];
+    petals = [];
     if (ctx && canvas) {
       ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
     }
@@ -242,28 +336,68 @@
     const opts = options || {};
     const lowPower = isLowPowerDevice();
     const full = opts.mode !== 'light';
+    const effectMode = opts.effectMode || 'fireworks';
 
     stop();
-    spawnConfetti(full ? (lowPower ? 44 : 88) : (lowPower ? 26 : 48));
 
-    if (full) {
-      spawnGoldDust(lowPower ? 14 : 26);
-      const bursts = lowPower
-        ? [[0.24, 0.22, 320], [0.76, 0.2, 950]]
-        : [[0.22, 0.22, 240], [0.78, 0.18, 720], [0.3, 0.16, 1380], [0.72, 0.24, 2050]];
-
-      bursts.forEach(([xr, yr, delay]) => {
+    if (effectMode === 'hearts') {
+      spawnHeartsAndPetals(full ? (lowPower ? 24 : 44) : (lowPower ? 14 : 24));
+      spawnGoldDust(full ? (lowPower ? 12 : 22) : 10, 1.0);
+      if (full) {
         const tid = setTimeout(() => {
-          spawnFireworkBurst(xr, yr);
+          spawnHeartsAndPetals(lowPower ? 16 : 28);
           startLoop();
-        }, delay);
+        }, 1200);
         fireworkTimers.push(tid);
-      });
+      }
+    } else if (effectMode === 'confetti') {
+      spawnConfetti(full ? (lowPower ? 46 : 86) : (lowPower ? 24 : 44));
+      if (full) {
+        spawnGoldDust(lowPower ? 12 : 20, 1.0);
+        const waves = lowPower ? [420] : [360, 1080];
+        waves.forEach((delay) => {
+          const tid = setTimeout(() => {
+            spawnSideConfetti(lowPower ? 26 : 44);
+            startLoop();
+          }, delay);
+          fireworkTimers.push(tid);
+        });
+      }
+    } else if (effectMode === 'gold') {
+      spawnGoldDust(full ? (lowPower ? 30 : 54) : (lowPower ? 16 : 28), 1.45);
+      spawnConfetti(full ? (lowPower ? 18 : 34) : (lowPower ? 12 : 20));
+      if (full) {
+        const bursts = lowPower ? [[0.5, 0.24, 480]] : [[0.32, 0.22, 420], [0.68, 0.24, 1180]];
+        bursts.forEach(([xr, yr, delay]) => {
+          const tid = setTimeout(() => {
+            spawnFireworkBurst(xr, yr);
+            startLoop();
+          }, delay);
+          fireworkTimers.push(tid);
+        });
+      }
+    } else {
+      // 'fireworks' (New Year & Festivals)
+      spawnConfetti(full ? (lowPower ? 44 : 88) : (lowPower ? 26 : 48));
+      if (full) {
+        spawnGoldDust(lowPower ? 14 : 26, 1.0);
+        const bursts = lowPower
+          ? [[0.24, 0.22, 320], [0.76, 0.2, 950]]
+          : [[0.22, 0.22, 240], [0.78, 0.18, 720], [0.3, 0.16, 1380], [0.72, 0.24, 2050]];
+
+        bursts.forEach(([xr, yr, delay]) => {
+          const tid = setTimeout(() => {
+            spawnFireworkBurst(xr, yr);
+            startLoop();
+          }, delay);
+          fireworkTimers.push(tid);
+        });
+      }
     }
 
     startLoop();
 
-    // Auto-fade dust after 9.5 seconds to protect phone battery
+    // Auto-fade ambient dust after 9.5 seconds to protect phone battery
     stopTimer = setTimeout(() => {
       dust = [];
     }, full ? 9500 : 4500);

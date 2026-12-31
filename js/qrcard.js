@@ -8,6 +8,21 @@
   const CARD_W = 1080;
   const CARD_H = 1920;
 
+  function getOccasionMeta(template) {
+    const data = global.WishBoxData;
+    if (data && data.getOccasionForTemplate && template) {
+      const occ = data.getOccasionForTemplate(template);
+      if (occ) return occ;
+    }
+    return {
+      id: 'newyear',
+      name: 'New Year 2027',
+      badge: 'NEW YEAR 2027',
+      qrSubtitle: 'A Sealed New Year Wish For',
+      effectMode: 'fireworks'
+    };
+  }
+
   function loadImage(src) {
     return new Promise((resolve) => {
       const img = new Image();
@@ -145,13 +160,32 @@
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
 
+    const occ = getOccasionMeta(template);
     ctx.fillStyle = accent;
-    ctx.font = '700 28px "Plus Jakarta Sans", "Noto Sans Devanagari", sans-serif';
-    ctx.fillText('WISHBOX  •  NEW YEAR 2027', CARD_W / 2, 230);
+    drawFittedCenteredText(
+      ctx,
+      'WISHBOX  •  ' + occ.badge,
+      CARD_W / 2,
+      230,
+      CARD_W - 180,
+      28,
+      20,
+      '"Plus Jakarta Sans", "Noto Sans Devanagari", sans-serif',
+      '700'
+    );
 
     ctx.fillStyle = mutedInk;
-    ctx.font = '400 38px "Cormorant Garamond", "Noto Serif Devanagari", Georgia, serif';
-    ctx.fillText('A Sealed New Year Wish For', CARD_W / 2, 325);
+    drawFittedCenteredText(
+      ctx,
+      occ.qrSubtitle,
+      CARD_W / 2,
+      325,
+      CARD_W - 180,
+      38,
+      26,
+      '"Cormorant Garamond", "Noto Serif Devanagari", Georgia, serif',
+      '400'
+    );
 
     ctx.fillStyle = primaryInk;
     drawFittedCenteredText(
@@ -241,29 +275,44 @@
     });
   }
 
-  function safeFilename(name) {
+  function safeFilename(name, occasionId) {
     const cleaned = String(name || 'Wish')
       .replace(/[^A-Za-z0-9_-]+/g, '-')
       .replace(/^-+|-+$/g, '')
       .slice(0, 24);
-    return 'WishBox-2027-' + (cleaned || 'Card') + '.png';
+    const tagMap = {
+      newyear: '2027',
+      birthday: 'Birthday',
+      anniversary: 'Anniversary',
+      congrats: 'Congrats',
+      loveletters: 'LoveLetter',
+      thankyou: 'ThankYou',
+      festivals: 'Festival'
+    };
+    const tag = tagMap[occasionId] || '2027';
+    return 'WishBox-' + tag + '-' + (cleaned || 'Card') + '.png';
   }
 
-  async function downloadCard(canvas, recipientName) {
+  async function downloadCard(canvas, recipientName, occasionId) {
     const blob = await canvasToBlob(canvas);
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = safeFilename(recipientName);
+    a.download = safeFilename(recipientName, occasionId);
     document.body.appendChild(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
 
-  async function shareCard(canvas, recipientName, shareUrl) {
-    const filename = safeFilename(recipientName);
-    const text = 'I sealed a New Year 2027 wish for you! Open the link or scan the QR card:';
+  async function shareCard(canvas, recipientName, shareUrl, occasionMeta) {
+    const occId = (occasionMeta && occasionMeta.id) || 'newyear';
+    const occName = (occasionMeta && occasionMeta.name) || 'New Year 2027';
+    const filename = safeFilename(recipientName, occId);
+    const text = occId === 'newyear'
+      ? 'I sealed a New Year 2027 wish for you! Open the link or scan the QR card:'
+      : 'I sealed a special ' + occName + ' wish for you! Open the link or scan the QR card:';
+    const shareTitle = occName + ' Wish — WishBox';
 
     if (navigator.share) {
       try {
@@ -271,7 +320,7 @@
         const file = new File([blob], filename, { type: 'image/png' });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           await navigator.share({
-            title: 'New Year 2027 Wish — WishBox',
+            title: shareTitle,
             text: text,
             files: [file]
           });
@@ -283,7 +332,7 @@
 
       try {
         await navigator.share({
-          title: 'New Year 2027 Wish — WishBox',
+          title: shareTitle,
           text: text,
           url: shareUrl
         });
@@ -293,12 +342,16 @@
       }
     }
 
-    await downloadCard(canvas, recipientName);
+    await downloadCard(canvas, recipientName, occId);
     return 'downloaded_fallback';
   }
 
-  function buildWhatsAppUrl(shareUrl) {
-    const msg = 'I sent you a sealed New Year 2027 wish! Tap to open:\n' + shareUrl;
+  function buildWhatsAppUrl(shareUrl, occasionMeta) {
+    const occId = (occasionMeta && occasionMeta.id) || 'newyear';
+    const occName = (occasionMeta && occasionMeta.name) || 'New Year 2027';
+    const msg = occId === 'newyear'
+      ? 'I sent you a sealed New Year 2027 wish! Tap to open:\n' + shareUrl
+      : 'I sent you a sealed ' + occName + ' wish on WishBox! Tap to open:\n' + shareUrl;
     return 'https://wa.me/?text=' + encodeURIComponent(msg);
   }
 
@@ -484,15 +537,62 @@
     }
     y += 28;
 
+    // Optional Gift Coupon pill
+    if (wish && wish.coupon) {
+      const pillW = Math.min(CARD_W - 220, 760);
+      const pillH = 104;
+      const pillX = (CARD_W - pillW) / 2;
+      const pillY = y + 8;
+
+      ctx.save();
+      ctx.fillStyle = isDark ? 'rgba(212, 166, 74, 0.14)' : 'rgba(138, 98, 28, 0.08)';
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([10, 7]);
+      drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 24);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.fillStyle = accent;
+      ctx.font = '700 20px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText('GIFT COUPON', CARD_W / 2, pillY + 34);
+
+      ctx.fillStyle = primaryInk;
+      drawFittedCenteredText(
+        ctx,
+        wish.coupon,
+        CARD_W / 2,
+        pillY + 72,
+        pillW - 56,
+        30,
+        20,
+        '"Plus Jakarta Sans", "Noto Sans Devanagari", sans-serif',
+        '700'
+      );
+
+      y = pillY + pillH + 34;
+    }
+
     // Bottom ornament bar
     ctx.fillStyle = accent;
     ctx.fillRect(CARD_W / 2 - 58, y, 116, 4);
 
     // Subtle top & bottom brand marks
+    const wishOcc = getOccasionMeta(tpl);
     ctx.fillStyle = accent;
     ctx.globalAlpha = 0.85;
-    ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
-    ctx.fillText('WISHBOX  •  NEW YEAR 2027', CARD_W / 2, 160);
+    drawFittedCenteredText(
+      ctx,
+      'WISHBOX  •  ' + wishOcc.badge,
+      CARD_W / 2,
+      160,
+      CARD_W - 180,
+      24,
+      18,
+      '"Plus Jakarta Sans", sans-serif',
+      '700'
+    );
 
     ctx.fillStyle = mutedInk;
     ctx.globalAlpha = 0.7;
@@ -505,7 +605,8 @@
 
   async function downloadWishCard(wish) {
     const canvas = await renderWishCardCanvas(wish);
-    await downloadCard(canvas, (wish && wish.to ? wish.to + '-Wish' : 'Wish-Card'));
+    const wishOcc = getOccasionMeta(wish && wish.template);
+    await downloadCard(canvas, (wish && wish.to ? wish.to + '-Wish' : 'Wish-Card'), wishOcc.id);
   }
 
   global.WishBoxQR = Object.freeze({

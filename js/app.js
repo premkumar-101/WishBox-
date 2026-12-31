@@ -10,9 +10,12 @@
   if (!data) return;
 
   const DRAFT_KEY = 'wishbox_2027_draft_v1';
+  const COUNTDOWN_TARGET_MS = new Date(2027, 0, 1, 0, 0, 0).getTime();
+  const COUNTDOWN_HIDE_AFTER_MS = new Date(2027, 0, 2, 0, 0, 0).getTime();
 
   const state = {
     view: 'browse', // 'browse' | 'editor' | 'result'
+    activeOccasion: 'newyear',
     activeCategory: 'all',
     previewTemplateId: null,
     previewHindiSample: false,
@@ -21,6 +24,8 @@
       to: '',
       from: '',
       style: 'envelope',
+      coupon: '',
+      question: '',
       custom: { title: null, message: null, ending: null },
       openBlocks: { title: false, message: false, ending: false }
     },
@@ -29,6 +34,7 @@
       canvas: null,
       to: '',
       from: '',
+      occasion: null,
       denseWarning: false
     }
   };
@@ -40,10 +46,14 @@
     brandHomeLink: document.getElementById('brand-home-link'),
     headerBrowseBtn: document.getElementById('header-browse-btn'),
     heroStartBtn: document.getElementById('hero-start-btn'),
+    occasionBar: document.getElementById('occasion-bar'),
+    categoriesSection: document.getElementById('categories-section'),
     categoriesGrid: document.getElementById('categories-grid'),
     filterBar: document.getElementById('filter-bar'),
+    galleryKicker: document.getElementById('gallery-kicker'),
     galleryGrid: document.getElementById('gallery-grid'),
     galleryCount: document.getElementById('gallery-count'),
+    countdownStrip: document.getElementById('countdown-strip'),
     // Modal
     modalBackdrop: document.getElementById('preview-modal'),
     modalClose: document.getElementById('modal-close'),
@@ -79,6 +89,10 @@
     countTitle: document.getElementById('count-title'),
     countMessage: document.getElementById('count-message'),
     countEnding: document.getElementById('count-ending'),
+    inputCoupon: document.getElementById('input-coupon'),
+    countCoupon: document.getElementById('count-coupon'),
+    inputQuestion: document.getElementById('input-question'),
+    countQuestion: document.getElementById('count-question'),
     editWrapTitle: document.getElementById('edit-wrap-title'),
     editWrapMessage: document.getElementById('edit-wrap-message'),
     editWrapEnding: document.getElementById('edit-wrap-ending'),
@@ -167,6 +181,19 @@
     inner.appendChild(titleEl);
     inner.appendChild(msgEl);
     inner.appendChild(endEl);
+
+    if (opts.coupon) {
+      const couponBox = el('div', 'wish-coupon-badge');
+      couponBox.style.borderColor = tpl.accentColor;
+      const couponTag = el('span', 'wish-coupon-tag', 'GIFT COUPON');
+      couponTag.style.color = tpl.accentColor;
+      const couponTxt = el('span', 'wish-coupon-text', opts.coupon);
+      couponTxt.style.color = tpl.textColor;
+      couponBox.appendChild(couponTag);
+      couponBox.appendChild(couponTxt);
+      inner.appendChild(couponBox);
+    }
+
     inner.appendChild(botLine);
     card.appendChild(inner);
 
@@ -206,11 +233,59 @@
     });
   }
 
+  function renderOccasionBar() {
+    if (!els.occasionBar || !data.OCCASIONS) return;
+    els.occasionBar.replaceChildren();
+
+    data.OCCASIONS.forEach((occ) => {
+      const isActive = state.activeOccasion === occ.id;
+      const count = data.getTemplatesByOccasion ? data.getTemplatesByOccasion(occ.id).length : 0;
+      const btn = el('button', 'occasion-pill' + (isActive ? ' is-active' : ''));
+      btn.type = 'button';
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', String(isActive));
+
+      const label = el('span', 'occasion-pill-name', occ.name);
+      const badge = el('span', 'occasion-pill-count', String(count));
+      btn.appendChild(label);
+      btn.appendChild(badge);
+
+      btn.addEventListener('click', () => setOccasion(occ.id, true));
+      els.occasionBar.appendChild(btn);
+    });
+
+    const isNewYear = state.activeOccasion === 'newyear';
+    if (els.categoriesSection) els.categoriesSection.hidden = !isNewYear;
+    if (els.filterBar) els.filterBar.hidden = !isNewYear;
+    syncCountdownVisibility();
+  }
+
+  function setOccasion(occasionId, scrollToGallery) {
+    state.activeOccasion = occasionId;
+    state.activeCategory = 'all';
+    renderOccasionBar();
+    renderCategories();
+    renderFilterBar();
+    renderGallery();
+
+    if (scrollToGallery && occasionId !== 'newyear') {
+      const target = document.getElementById('gallery-section');
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
   function renderFilterBar() {
     if (!els.filterBar) return;
     els.filterBar.replaceChildren();
 
-    const items = [{ id: 'all', name: 'All (' + data.TEMPLATES.length + ')' }].concat(
+    if (state.activeOccasion !== 'newyear') {
+      els.filterBar.hidden = true;
+      return;
+    }
+    els.filterBar.hidden = false;
+
+    const nyTotal = data.getTemplatesByOccasion ? data.getTemplatesByOccasion('newyear').length : 24;
+    const items = [{ id: 'all', name: 'All (' + nyTotal + ')' }].concat(
       data.CATEGORIES.map((c) => ({ id: c.id, name: c.name }))
     );
 
@@ -227,12 +302,35 @@
     if (!els.galleryGrid) return;
     els.galleryGrid.replaceChildren();
 
-    const list = data.getTemplatesByCategory(state.activeCategory);
+    let list;
+    if (state.activeOccasion === 'newyear') {
+      const nyAll = data.getTemplatesByOccasion ? data.getTemplatesByOccasion('newyear') : data.TEMPLATES;
+      list = state.activeCategory === 'all'
+        ? nyAll
+        : nyAll.filter((t) => t.category === state.activeCategory);
+    } else {
+      list = data.getTemplatesByOccasion ? data.getTemplatesByOccasion(state.activeOccasion) : [];
+    }
+
+    if (els.galleryKicker) {
+      const activeOcc = data.getOccasionById ? data.getOccasionById(state.activeOccasion) : null;
+      els.galleryKicker.textContent = activeOcc
+        ? list.length + ' ' + activeOcc.name + ' Designs'
+        : list.length + ' Handcrafted Designs';
+    }
+
     if (els.galleryCount) {
-      const activeCat = data.getCategoryById(state.activeCategory);
-      els.galleryCount.textContent = activeCat
-        ? activeCat.name + ' — ' + list.length + ' ready designs'
-        : 'Showing all ' + list.length + ' designs across 6 categories';
+      if (state.activeOccasion === 'newyear') {
+        const activeCat = data.getCategoryById(state.activeCategory);
+        els.galleryCount.textContent = activeCat
+          ? activeCat.name + ' — ' + list.length + ' ready designs'
+          : 'New Year 2027 — ' + list.length + ' designs across 6 categories';
+      } else {
+        const activeOcc = data.getOccasionById ? data.getOccasionById(state.activeOccasion) : null;
+        els.galleryCount.textContent = activeOcc
+          ? activeOcc.subtitle
+          : list.length + ' ready designs';
+      }
     }
 
     list.forEach((tpl) => {
@@ -284,8 +382,10 @@
     if (!tpl || !els.modalCardWrap) return;
 
     const cat = data.getCategoryById(tpl.category);
+    const occ = data.getOccasionForTemplate ? data.getOccasionForTemplate(tpl) : null;
+    const catLabel = cat ? cat.name : (occ ? occ.name : '');
     if (els.modalTitle) els.modalTitle.textContent = tpl.name;
-    if (els.modalCat) els.modalCat.textContent = (cat ? cat.name : '') + ' • Template ' + tpl.id;
+    if (els.modalCat) els.modalCat.textContent = (catLabel ? catLabel + ' • ' : '') + 'Template ' + tpl.id;
     if (els.modalLangToggle) {
       els.modalLangToggle.textContent = state.previewHindiSample ? 'Show English Names' : 'Test Hindi Names (हिन्दी)';
     }
@@ -327,6 +427,8 @@
         to: state.editor.to,
         from: state.editor.from,
         style: state.editor.style,
+        coupon: state.editor.coupon,
+        question: state.editor.question,
         custom: state.editor.custom
       };
       localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
@@ -341,7 +443,9 @@
       if (!saved || typeof saved !== 'object') return;
       if (typeof saved.to === 'string') state.editor.to = saved.to.slice(0, data.LIMIT.name);
       if (typeof saved.from === 'string') state.editor.from = saved.from.slice(0, data.LIMIT.name);
-      state.editor.style = saved.style === 'giftbox' ? 'giftbox' : 'envelope';
+      state.editor.style = saved.style === 'giftbox' ? 'giftbox' : (saved.style === 'scratch' ? 'scratch' : 'envelope');
+      state.editor.coupon = typeof saved.coupon === 'string' ? saved.coupon.slice(0, 60) : '';
+      state.editor.question = typeof saved.question === 'string' ? saved.question.slice(0, 70) : '';
       if (saved.templateId === templateId && saved.custom) {
         state.editor.custom = {
           title: typeof saved.custom.title === 'string' ? saved.custom.title.slice(0, data.LIMIT.title) : null,
@@ -359,6 +463,8 @@
     state.editor.to = '';
     state.editor.from = '';
     state.editor.style = 'envelope';
+    state.editor.coupon = '';
+    state.editor.question = '';
     state.editor.custom = { title: null, message: null, ending: null };
     state.editor.openBlocks = { title: false, message: false, ending: false };
     syncEditorUI();
@@ -390,7 +496,8 @@
       sizeClass: 'is-editor',
       title: title,
       message: message,
-      ending: ending
+      ending: ending,
+      coupon: state.editor.coupon.trim()
     });
 
     els.editorCardSlot.replaceChildren(card);
@@ -421,6 +528,11 @@
     if (els.countTitle) els.countTitle.textContent = title.length + ' / ' + data.LIMIT.title;
     if (els.countMessage) els.countMessage.textContent = message.length + ' / ' + data.LIMIT.message;
     if (els.countEnding) els.countEnding.textContent = ending.length + ' / ' + data.LIMIT.ending;
+
+    if (els.inputCoupon && document.activeElement !== els.inputCoupon) els.inputCoupon.value = state.editor.coupon;
+    if (els.countCoupon) els.countCoupon.textContent = state.editor.coupon.length + ' / 60';
+    if (els.inputQuestion && document.activeElement !== els.inputQuestion) els.inputQuestion.value = state.editor.question;
+    if (els.countQuestion) els.countQuestion.textContent = state.editor.question.length + ' / 70';
 
     const wraps = {
       title: els.editWrapTitle,
@@ -507,7 +619,9 @@
         title: state.editor.custom.title,
         message: state.editor.custom.message,
         ending: state.editor.custom.ending,
-        style: state.editor.style
+        style: state.editor.style,
+        coupon: state.editor.coupon.trim(),
+        question: state.editor.question.trim()
       });
 
       const shareUrl = codec.buildShareUrl(encoded.token);
@@ -518,25 +632,30 @@
         url: shareUrl
       });
 
+      const occ = data.getOccasionForTemplate ? data.getOccasionForTemplate(tpl) : null;
       state.result = {
         url: shareUrl,
         canvas: rendered.canvas,
         to: to,
         from: from,
+        occasion: occ,
         denseWarning: encoded.denseWarning
       };
 
       if (els.resultHeading) els.resultHeading.textContent = 'Wish for ' + to + ' is Sealed!';
       if (els.qrDensityWarning) els.qrDensityWarning.hidden = !encoded.denseWarning;
       if (els.resultLinkInput) els.resultLinkInput.value = shareUrl;
-      if (els.btnWhatsApp) els.btnWhatsApp.href = qrMod.buildWhatsAppUrl(shareUrl);
+      if (els.btnWhatsApp) els.btnWhatsApp.href = qrMod.buildWhatsAppUrl(shareUrl, occ);
       if (els.btnTestReceiver) els.btnTestReceiver.href = shareUrl;
       if (els.qrPreviewImg) els.qrPreviewImg.src = rendered.canvas.toDataURL('image/png');
       if (els.resultStatus) els.resultStatus.textContent = '';
 
       showView('result');
       if (window.WishBoxEffects && window.WishBoxEffects.celebrate) {
-        window.WishBoxEffects.celebrate({ mode: 'light' });
+        window.WishBoxEffects.celebrate({
+          mode: 'light',
+          effectMode: occ ? occ.effectMode : 'fireworks'
+        });
       }
     } catch (err) {
       if (els.editorError) {
@@ -624,7 +743,7 @@
     document.querySelectorAll('[data-style-choice]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const choice = btn.getAttribute('data-style-choice');
-        state.editor.style = choice === 'giftbox' ? 'giftbox' : 'envelope';
+        state.editor.style = choice === 'giftbox' ? 'giftbox' : (choice === 'scratch' ? 'scratch' : 'envelope');
         saveDraft();
         syncEditorUI();
       });
@@ -683,6 +802,38 @@
       });
     }
 
+    if (els.inputCoupon) {
+      els.inputCoupon.addEventListener('input', (e) => {
+        state.editor.coupon = e.target.value.slice(0, 60);
+        saveDraft();
+        syncEditorUI();
+      });
+    }
+
+    if (els.inputQuestion) {
+      els.inputQuestion.addEventListener('input', (e) => {
+        state.editor.question = e.target.value.slice(0, 70);
+        saveDraft();
+        syncEditorUI();
+      });
+    }
+
+    document.querySelectorAll('[data-coupon-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.editor.coupon = (btn.getAttribute('data-coupon-preset') || '').slice(0, 60);
+        saveDraft();
+        syncEditorUI();
+      });
+    });
+
+    document.querySelectorAll('[data-question-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.editor.question = (btn.getAttribute('data-question-preset') || '').slice(0, 70);
+        saveDraft();
+        syncEditorUI();
+      });
+    });
+
     if (els.btnGenerate) els.btnGenerate.addEventListener('click', handleGenerate);
 
     // Result actions
@@ -693,7 +844,8 @@
     if (els.btnDownloadQR) {
       els.btnDownloadQR.addEventListener('click', async () => {
         if (!state.result.canvas || !qrMod) return;
-        await qrMod.downloadCard(state.result.canvas, state.result.to);
+        const occId = state.result.occasion ? state.result.occasion.id : 'newyear';
+        await qrMod.downloadCard(state.result.canvas, state.result.to, occId);
         if (els.resultStatus) els.resultStatus.textContent = 'QR Card PNG downloaded!';
       });
     }
@@ -701,7 +853,7 @@
     if (els.btnShareQR) {
       els.btnShareQR.addEventListener('click', async () => {
         if (!state.result.canvas || !qrMod) return;
-        const outcome = await qrMod.shareCard(state.result.canvas, state.result.to, state.result.url);
+        const outcome = await qrMod.shareCard(state.result.canvas, state.result.to, state.result.url, state.result.occasion);
         if (els.resultStatus) {
           if (outcome === 'shared_file') els.resultStatus.textContent = 'QR Card shared!';
           else if (outcome === 'shared_url') els.resultStatus.textContent = 'Wish link shared!';
@@ -711,22 +863,36 @@
     }
   }
 
+  renderOccasionBar();
   renderCategories();
   renderFilterBar();
   renderGallery();
   bindEvents();
 
+  function syncCountdownVisibility() {
+    if (!els.countdownStrip) return;
+    const expired = Date.now() >= COUNTDOWN_HIDE_AFTER_MS;
+    const isNewYear = state.activeOccasion === 'newyear';
+    els.countdownStrip.hidden = expired || !isNewYear;
+  }
+
   function startCountdown() {
+    syncCountdownVisibility();
     if (!els.cdClock || !els.cdLiveMsg) return;
-    const targetMs = new Date(2027, 0, 1, 0, 0, 0).getTime();
     const pad2 = (n) => String(Math.max(0, n)).padStart(2, '0');
 
     const tick = () => {
-      const diff = targetMs - Date.now();
+      const now = Date.now();
+      if (now >= COUNTDOWN_HIDE_AFTER_MS) {
+        syncCountdownVisibility();
+        return false;
+      }
+      const diff = COUNTDOWN_TARGET_MS - now;
       if (diff <= 0) {
         els.cdClock.hidden = true;
         els.cdLiveMsg.hidden = false;
-        return false;
+        syncCountdownVisibility();
+        return true;
       }
       const totalSec = Math.floor(diff / 1000);
       const days = Math.floor(totalSec / 86400);

@@ -96,6 +96,12 @@
     if (customMessage && customMessage !== defaultMessage) payload.ms = customMessage;
     if (customEnding && customEnding !== defaultEnding) payload.en = customEnding;
     if (input.style === 'giftbox') payload.st = 'g';
+    else if (input.style === 'scratch') payload.st = 's';
+
+    const coupon = cleanStr(input.coupon || '', 60);
+    const question = cleanStr(input.question || '', 70);
+    if (coupon) payload.cp = coupon;
+    if (question) payload.qn = question;
 
     return payload;
   }
@@ -196,7 +202,9 @@
           title: title,
           message: message,
           ending: ending,
-          style: parsed.st === 'g' ? 'giftbox' : 'envelope'
+          style: parsed.st === 'g' ? 'giftbox' : (parsed.st === 's' ? 'scratch' : 'envelope'),
+          coupon: parsed.cp ? cleanStr(parsed.cp, 60) : '',
+          question: parsed.qn ? cleanStr(parsed.qn, 70) : ''
         }
       };
     } catch (err) {
