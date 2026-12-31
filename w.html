@@ -24,7 +24,7 @@
         <img src="./img/ui/icon-192.png" alt="" class="brand-mark" width="34" height="34">
         <span class="brand-text">
           <span class="brand-name">WishBox</span>
-          <span class="brand-year">2027</span>
+          <span id="receiver-brand-badge" class="brand-year">2027</span>
         </span>
       </a>
       <div class="header-right-group">
@@ -48,7 +48,7 @@
   <main class="receiver-shell">
     <!-- State 1: Sealed Wax Envelope OR Royal Gift Box -->
     <section id="receiver-sealed" class="receiver-box" hidden aria-label="Sealed New Year Wish">
-      <span class="eyebrow">New Year 2027</span>
+      <span id="sealed-eyebrow" class="eyebrow">New Year 2027</span>
       <h1 id="sealed-for" class="section-title receiver-for">For You</h1>
       <p id="sealed-sub" class="section-desc receiver-sub">Someone sealed a special New Year wish for you.</p>
 
@@ -59,7 +59,7 @@
           <img src="./img/parts/envelope-back.svg" alt="" class="env-layer env-back-layer">
           <span class="env-card-mask">
             <span class="env-peek-card">
-              <span class="env-peek-kicker">2027</span>
+              <span id="env-peek-kicker" class="env-peek-kicker">2027</span>
               <span id="env-peek-title" class="env-peek-title">Happy New Year!</span>
             </span>
           </span>
@@ -75,7 +75,7 @@
           <span class="gift-aura"></span>
           <span class="gift-card-mask">
             <span class="gift-peek-card">
-              <span class="env-peek-kicker">2027</span>
+              <span id="gift-peek-kicker" class="env-peek-kicker">2027</span>
               <span id="gift-peek-title" class="env-peek-title">Happy New Year!</span>
             </span>
           </span>
@@ -85,11 +85,37 @@
 
         <span id="open-cta-label" class="btn-primary env-cta-pill">Tap to Break Seal &amp; Open</span>
       </button>
+
+      <!-- Golden Foil Scratch Card Stage -->
+      <div id="scratch-stage" class="scratch-stage" hidden>
+        <div class="scratch-card-frame">
+          <div class="scratch-underlay" aria-hidden="true">
+            <span id="scratch-under-kicker" class="scratch-under-kicker">WISHBOX</span>
+            <strong id="scratch-under-title" class="scratch-under-title">Your Wish Awaits</strong>
+            <span class="scratch-under-hint">Keep scratching to reveal...</span>
+          </div>
+          <canvas id="scratch-canvas" class="scratch-canvas" width="320" height="220" aria-label="Golden foil scratch area"></canvas>
+        </div>
+        <p id="scratch-progress-text" class="scratch-progress-text">Rub the golden foil with your finger to reveal</p>
+        <button type="button" id="scratch-reveal-btn" class="btn-ghost btn-ghost-sm">Reveal Instantly</button>
+      </div>
     </section>
 
     <!-- State 2: Opened Wish Card -->
-    <section id="receiver-card-view" class="receiver-card-stage" hidden aria-label="Your New Year Wish">
+    <section id="receiver-card-view" class="receiver-card-stage" hidden aria-label="Your Wish">
       <div id="receiver-card-slot" class="receiver-card-slot"></div>
+
+      <!-- Optional Playful Yes/No Question Card -->
+      <div id="receiver-question-box" class="question-box" hidden>
+        <span class="question-kicker">A Quick Question For You</span>
+        <p id="receiver-question-text" class="question-text"></p>
+        <div id="question-btn-area" class="question-btn-area">
+          <button type="button" id="question-yes-btn" class="btn-primary question-yes-btn">Yes!</button>
+          <button type="button" id="question-no-btn" class="btn-ghost question-no-btn">No</button>
+        </div>
+        <p id="question-answer-msg" class="question-answer-msg" hidden></p>
+      </div>
+
       <div class="receiver-actions">
         <button type="button" id="save-card-btn" class="btn-primary">Save Card (PNG)</button>
         <button type="button" id="replay-btn" class="btn-secondary">Replay</button>
@@ -102,7 +128,7 @@
       <span class="eyebrow">Link Unavailable</span>
       <h1 class="section-title receiver-for">This Envelope Could Not Open</h1>
       <p class="section-desc receiver-sub">
-        The link looks incomplete or damaged. Ask your friend to send the full link again, or create your own New Year 2027 wish in seconds.
+        The link looks incomplete or damaged. Ask your friend to send the full link again, or create your own wish in seconds.
       </p>
       <a href="/" class="btn-primary">Create a New Wish</a>
     </section>

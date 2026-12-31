@@ -44,7 +44,7 @@
             <p class="hero-sub">Pick a handcrafted design, add your names, personalize the words, and share a private link or scannable QR card — zero login, zero tracking.</p>
             <div class="hero-actions">
               <button type="button" id="hero-start-btn" class="btn-primary">Create a Wish</button>
-              <a href="#gallery-section" class="btn-secondary">Browse All 24 Designs</a>
+              <a href="#gallery-section" class="btn-secondary">Browse All 48 Designs</a>
             </div>
           </div>
         </div>
@@ -80,12 +80,23 @@
       </div>
     </section>
 
+    <section id="occasions-section" class="section-block occasion-section" aria-labelledby="occasions-heading">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-kicker">7 Occasions &bull; 48 Designs</span>
+          <h2 id="occasions-heading" class="section-title">Choose an Occasion</h2>
+          <p class="section-desc">New Year 2027, Birthdays, Anniversaries, Congratulations, Love Letters, Thank You &amp; Festivals.</p>
+        </div>
+        <div id="occasion-bar" class="occasion-bar" role="tablist" aria-label="Choose occasion"></div>
+      </div>
+    </section>
+
     <section id="categories-section" class="section-block" aria-labelledby="categories-heading">
       <div class="container">
         <div class="section-head">
           <span class="section-kicker">6 Curated Collections</span>
           <h2 id="categories-heading" class="section-title">Who Are You Wishing?</h2>
-          <p class="section-desc">Tap a collection to explore designs tailored for your bond.</p>
+          <p class="section-desc">Tap a collection to explore New Year 2027 designs tailored for your bond.</p>
         </div>
         <div id="categories-grid" class="categories-grid"></div>
       </div>
@@ -94,7 +105,7 @@
     <section id="gallery-section" class="section-block" aria-labelledby="gallery-heading">
       <div class="container">
         <div class="section-head">
-          <span class="section-kicker">24 Handcrafted Designs</span>
+          <span id="gallery-kicker" class="section-kicker">24 New Year Designs</span>
           <h2 id="gallery-heading" class="section-title">Choose Your Card Design</h2>
           <p id="gallery-count" class="section-desc">Showing all 24 designs across 6 categories</p>
         </div>
@@ -165,6 +176,7 @@
               <div class="style-toggle-row" role="radiogroup" aria-label="Choose reveal animation style">
                 <button type="button" class="style-pill is-active" data-style-choice="envelope" aria-pressed="true">Wax Envelope</button>
                 <button type="button" class="style-pill" data-style-choice="giftbox" aria-pressed="false">Royal Gift Box</button>
+                <button type="button" class="style-pill" data-style-choice="scratch" aria-pressed="false">Gold Scratch</button>
               </div>
             </div>
           </div>
@@ -230,6 +242,37 @@
               <p id="preview-text-ending" class="edit-block-summary"></p>
               <div id="edit-wrap-ending" class="edit-input-wrap" hidden>
                 <input type="text" id="input-ending" class="text-input" maxlength="80">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-panel">
+            <h3 class="panel-heading">3. Fun Extras (Optional)</h3>
+            <p class="panel-hint">Leave blank if you want a classic card — adding these keeps your link private &amp; zero-login.</p>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="input-coupon" class="field-label">Secret Gift / Coupon Line</label>
+                <span id="count-coupon" class="char-counter">0 / 60</span>
+              </div>
+              <input type="text" id="input-coupon" class="text-input" maxlength="60" autocomplete="off" placeholder="e.g. Redeem for 1 Coffee Treat on me!">
+              <div class="extra-chips-row" aria-label="Coupon ideas">
+                <button type="button" class="extra-chip" data-coupon-preset="Redeem for 1 Coffee Treat on me!">Coffee Treat</button>
+                <button type="button" class="extra-chip" data-coupon-preset="1 Dinner Party on me — your choice!">Dinner on Me</button>
+                <button type="button" class="extra-chip" data-coupon-preset="1 Movie Night + Popcorn pass!">Movie Night</button>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <div class="field-label-row">
+                <label for="input-question" class="field-label">Playful Yes / No Question</label>
+                <span id="count-question" class="char-counter">0 / 70</span>
+              </div>
+              <input type="text" id="input-question" class="text-input" maxlength="70" autocomplete="off" placeholder="e.g. Treat pakki hai na?">
+              <div class="extra-chips-row" aria-label="Question ideas">
+                <button type="button" class="extra-chip" data-question-preset="Treat pakki hai na?">Treat pakki?</button>
+                <button type="button" class="extra-chip" data-question-preset="Coffee date this weekend?">Coffee date?</button>
+                <button type="button" class="extra-chip" data-question-preset="Will you be my Valentine?">Be my Valentine?</button>
               </div>
             </div>
           </div>
