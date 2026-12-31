@@ -2082,7 +2082,7 @@ a {
 
 .style-toggle-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
   margin-top: 8px;
 }
@@ -2163,4 +2163,263 @@ a {
     opacity: 1 !important;
     transform: none !important;
   }
+}
+
+/* ==================== PART 1: OCCASION SWITCHER BAR ==================== */
+.occasion-section {
+  padding-top: 8px;
+  padding-bottom: 6px;
+}
+
+.occasion-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 6px 2px 12px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.occasion-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.occasion-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid var(--border-subtle);
+  white-space: nowrap;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.15s ease;
+}
+
+.occasion-pill:hover {
+  color: var(--gold-100);
+  border-color: var(--border-gold);
+}
+
+.occasion-pill.is-active {
+  color: #140f06;
+  background: linear-gradient(135deg, #f3d48c, #d4a444);
+  border-color: #f3d48c;
+  box-shadow: 0 6px 18px rgba(212, 166, 74, 0.25);
+}
+
+.occasion-pill-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  background: rgba(255, 255, 255, 0.1);
+  color: inherit;
+}
+
+.occasion-pill.is-active .occasion-pill-count {
+  background: rgba(20, 15, 6, 0.18);
+  color: #140f06;
+}
+
+#categories-section[hidden],
+.filter-bar[hidden],
+#countdown-strip[hidden] {
+  display: none !important;
+}
+
+/* ==================== PART 3: SCRATCH CARD, COUPON & PLAYFUL Q&A ==================== */
+.extra-chips-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.extra-chip {
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--gold-200);
+  background: rgba(212, 166, 74, 0.1);
+  border: 1px solid rgba(212, 166, 74, 0.28);
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.extra-chip:hover {
+  background: rgba(212, 166, 74, 0.22);
+  border-color: var(--gold-300);
+}
+
+.wish-coupon-badge {
+  margin-top: 8px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  border: 1.5px dashed var(--gold-300);
+  background: rgba(212, 166, 74, 0.12);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  max-width: 92%;
+}
+
+.wish-coupon-tag {
+  font-family: var(--font-ui);
+  font-size: calc(0.6rem * var(--card-scale));
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.wish-coupon-text {
+  font-family: var(--font-ui);
+  font-size: calc(0.76rem * var(--card-scale));
+  font-weight: 700;
+  line-height: 1.32;
+  text-align: center;
+}
+
+.scratch-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  width: 100%;
+}
+
+.scratch-stage[hidden],
+.envelope-tap-btn[hidden],
+.question-box[hidden],
+.question-btn-area[hidden],
+.question-answer-msg[hidden] {
+  display: none !important;
+}
+
+.scratch-card-frame {
+  position: relative;
+  width: min(320px, 84vw);
+  aspect-ratio: 320 / 220;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 2px solid rgba(242, 207, 126, 0.65);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55), 0 0 28px rgba(212, 166, 74, 0.22);
+  background: radial-gradient(circle at 50% 40%, #1c2442 0%, #0b1020 100%);
+}
+
+.scratch-underlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 20px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.scratch-under-kicker {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  color: var(--gold-300);
+}
+
+.scratch-under-title {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  color: var(--gold-100);
+}
+
+.scratch-under-hint {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.scratch-canvas {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+  touch-action: none;
+  transition: opacity 0.42s ease;
+}
+
+.scratch-canvas.is-cleared {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.scratch-progress-text {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.question-box {
+  width: min(360px, 92vw);
+  margin: 14px auto 0;
+  padding: 16px 16px 18px;
+  border-radius: var(--radius-lg);
+  background: rgba(16, 23, 44, 0.88);
+  border: 1px solid rgba(242, 207, 126, 0.34);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.question-kicker {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-300);
+}
+
+.question-text {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: var(--gold-100);
+  line-height: 1.35;
+}
+
+.question-btn-area {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 54px;
+  width: 100%;
+  padding: 6px 0;
+}
+
+.question-yes-btn,
+.question-no-btn {
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease;
+}
+
+.question-answer-msg {
+  margin: 2px 0 0;
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--gold-200);
 }
