@@ -1,7 +1,7 @@
 /* WishBox Service Worker — v5 (Cloudflare Pages Redirect-Safe + Offline Cache)
  * Bump CACHE on every deployment.
  */
-const CACHE = 'wishbox-v8';
+const CACHE = 'wishbox-v9';
 
 const PAGE_URLS = ['/', '/w'];
 
