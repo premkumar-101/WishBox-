@@ -184,11 +184,11 @@
 
     if (opts.coupon) {
       const couponBox = el('div', 'wish-coupon-badge');
-      couponBox.style.borderColor = tpl.accentColor;
+      couponBox.style.borderColor = template.accentColor;
       const couponTag = el('span', 'wish-coupon-tag', 'GIFT COUPON');
-      couponTag.style.color = tpl.accentColor;
+      couponTag.style.color = template.accentColor;
       const couponTxt = el('span', 'wish-coupon-text', opts.coupon);
-      couponTxt.style.color = tpl.textColor;
+      couponTxt.style.color = template.textColor;
       couponBox.appendChild(couponTag);
       couponBox.appendChild(couponTxt);
       inner.appendChild(couponBox);
